@@ -1,0 +1,93 @@
+{
+  "name": "QuickBooks follow-up: error alert (public skeleton)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "3f03bfd4-2939-5e55-9bbe-eb87b9c748f2",
+      "name": "When the follow-up workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "STUB: the owner's email",
+        "subject": "={{ 'Overdue invoice follow-up failed' + ($json.execution.lastNodeExecuted ? ' at ' + $json.execution.lastNodeExecuted : '') }}",
+        "emailType": "html",
+        "message": "={{ '<p><b>' + $json.workflow.name + '</b> failed' + ($json.execution.lastNodeExecuted ? ' at <b>' + $json.execution.lastNodeExecuted + '</b>' : '') + '.</p><p>Error: ' + ($json.execution.error?.message || 'unknown') + '</p><p><a href=\"' + ($json.execution.url || '') + '\">Open the failed run in n8n</a></p><p>This week\\'s reminder drafts and summary may be missing.</p>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6d163387-b567-5c44-8ac5-7447cb754c93",
+      "name": "Email the owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 170,
+        "content": "## QuickBooks follow-up: error alert\nEmails the owner when the overdue invoice workflow fails.\n\nIn the main workflow, open **Settings > Error workflow** and pick this one. Change the address in *Email the owner*, then **turn this workflow on** (n8n only runs error workflows that are on)."
+      },
+      "id": "7e2db2c6-e6ec-5e60-bae4-ae51779d982b",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -440
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "When the follow-up workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

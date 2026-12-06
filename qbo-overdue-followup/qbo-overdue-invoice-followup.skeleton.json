@@ -1,0 +1,413 @@
+{
+  "name": "QuickBooks overdue invoice follow-up (Ruckman Automation sample) (public skeleton)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "55c976e5-2988-4dc2-aab5-3fe9fcfdd436",
+      "name": "Every Monday 7am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "invoice",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 1000,
+        "filters": {
+          "query": "STUB"
+        }
+      },
+      "id": "86c9ee82-c168-4858-bf97-9de669bd8a09",
+      "name": "Get open invoices",
+      "type": "n8n-nodes-base.quickbooks",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "quickBooksOAuth2Api": {
+          "name": "QuickBooks sandbox"
+        }
+      },
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {},
+      "id": "a0b8442f-1382-442a-94ff-6f844073fb7e",
+      "name": "Test with demo data",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Demo data shaped like the QuickBooks Online Invoice API: homeowners and light-commercial accounts\n// of a fictional HVAC company (Ridgeline Heating & Air). Fake names, example.com emails.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "b1514301-9496-4a64-95f5-32c66b724ba8",
+      "name": "Demo invoices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep invoices with an open balance that are past due. Add days overdue and an aging bucket.\n// Always outputs at least one item, so the owner summary still goes out when nothing is overdue\n// (and warns if QuickBooks returned no open invoices at all, which usually means a broken query).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "5d41941c-68fe-4d38-8260-797dd35b992d",
+      "name": "Find overdue invoices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per customer: total owed, oldest invoice, invoice list, and a prompt for the AI draft.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "aa5dc6e3-8a0a-4aed-86db-98f6d27823df",
+      "name": "Group by customer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {}
+      },
+      "id": "199c1190-1268-4a8c-98d4-a33ca68180e0",
+      "name": "Draft reminder with Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Anthropic API key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read Claude's JSON reply. Fall back to a plain template if parsing fails, so a human always gets a draft.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "0d8624be-2044-4b71-8c28-8e5bea3e0d08",
+      "name": "Parse draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "377b1fdf-746b-4d74-b67c-ffa689b72979",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "09ea59f3-0478-4187-ba75-14092cbdc800",
+      "name": "Has email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "sendTo": "={{ $json.email }}"
+        }
+      },
+      "id": "3b8ebd1d-ccc8-4d8b-84bd-e675cedfeda1",
+      "name": "Create Gmail draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1680,
+        -80
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// One HTML summary for the owner: totals by aging bucket and a table by customer.\n// Built from \"Find overdue invoices\" alone, so it goes out even when there is nothing to chase.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "530ba799-72eb-4236-8773-264eb0aa3b58",
+      "name": "Build owner summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "STUB: the owner's email",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4f4e9f7f-3b9f-4e1e-86fe-9a003cc171b8",
+      "name": "Email summary to owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        300
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "width": 620,
+        "height": 260,
+        "content": "## QuickBooks overdue invoice follow-up\nRuckman Automation sample for an HVAC company (Ridgeline Heating & Air, fictional). Weekly: pull open invoices from QuickBooks Online, find the overdue ones, group by customer, have Claude draft a reminder for each, save drafts in Gmail for a person to review, and email the owner a summary.\n\n**Demo:** click *Test workflow* on 'Test with demo data' (no QuickBooks needed).\n**Live:** connect the credentials, then test from 'Every Monday 7am'.\n\nNothing is sent to customers automatically. The owner gets the summary every week, even when nothing is overdue, and a warning if QuickBooks returns no open invoices. Failures email the owner through the *QuickBooks follow-up: error alert* workflow."
+      },
+      "id": "f0c78726-fb52-4566-b3ef-dfe379600676",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -500
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "Every Monday 7am": {
+      "main": [
+        [
+          {
+            "node": "Get open invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get open invoices": {
+      "main": [
+        [
+          {
+            "node": "Find overdue invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test with demo data": {
+      "main": [
+        [
+          {
+            "node": "Demo invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo invoices": {
+      "main": [
+        [
+          {
+            "node": "Find overdue invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find overdue invoices": {
+      "main": [
+        [
+          {
+            "node": "Group by customer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build owner summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group by customer": {
+      "main": [
+        [
+          {
+            "node": "Draft reminder with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft reminder with Claude": {
+      "main": [
+        [
+          {
+            "node": "Parse draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse draft": {
+      "main": [
+        [
+          {
+            "node": "Has email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has email?": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build owner summary": {
+      "main": [
+        [
+          {
+            "node": "Email summary to owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,124 @@
+{
+  "name": "Missed-call recovery: error alert (public skeleton)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ff6dfb8c-6a54-5102-a014-f0ff7c021d8a",
+      "name": "When the missed-call workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "STUB: the owner's email",
+        "subject": "={{ 'Missed-call workflow failed' + ($json.execution.lastNodeExecuted ? ' at ' + $json.execution.lastNodeExecuted : '') }}",
+        "emailType": "html",
+        "message": "={{ '<p><b>' + $json.workflow.name + '</b> failed' + ($json.execution.lastNodeExecuted ? ' at <b>' + $json.execution.lastNodeExecuted + '</b>' : '') + '.</p><p>Error: ' + ($json.execution.error?.message || 'unknown') + '</p><p><a href=\"' + ($json.execution.url || '') + '\">Open the failed run in n8n</a></p><p>Until this is fixed, missed calls may not be texted back or logged in HubSpot. Check your phone log for missed calls.</p>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5fd22ea6-2ec2-5bfa-b725-974be01ae53b",
+      "name": "Email the owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "from": "+15555550100",
+        "to": "+15555550100",
+        "message": "={{ 'Missed-call workflow failed' + ($json.execution.lastNodeExecuted ? ' at ' + $json.execution.lastNodeExecuted : '') + ': ' + ($json.execution.error?.message || 'unknown error').slice(0, 120) + '. Details in your email.' }}",
+        "options": {}
+      },
+      "id": "15b3cdd8-f427-576b-bbe2-484b2a742385",
+      "name": "Text the owner",
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        260,
+        200
+      ],
+      "credentials": {
+        "twilioApi": {
+          "name": "Twilio"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 170,
+        "content": "## Missed-call recovery: error alert\nEmails **and** texts the owner when the main workflow fails, so one broken channel can't hide the alert.\n\nIn *Missed-call recovery*, open **Settings > Error workflow** and pick this workflow. Set the owner's email in *Email the owner*, and the owner's cell and your Twilio number in *Text the owner*."
+      },
+      "id": "82876785-5ca3-5cd6-b890-c25b31591411",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -440
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "When the missed-call workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Text the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

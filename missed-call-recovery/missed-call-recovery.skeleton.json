@@ -1,0 +1,1367 @@
+{
+  "name": "Missed-call recovery (Ruckman Automation sample) (public skeleton)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "missed-call",
+        "authentication": "basicAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ff408910-41d0-5b44-bbec-f2109e0d77a1",
+      "name": "Twilio: call not answered",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Twilio webhook login"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<Response/>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/xml"
+              }
+            ]
+          }
+        }
+      },
+      "id": "673e539b-af07-5b1a-a0c4-6f51a8149ae3",
+      "name": "Answer Twilio (voicemail prompt)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voicemail",
+        "authentication": "basicAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "fabb8f9d-30c5-52da-a80a-e2df6746e784",
+      "name": "Twilio: voicemail transcribed",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Twilio webhook login"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<Response/>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/xml"
+              }
+            ]
+          }
+        }
+      },
+      "id": "5a56a2e9-f9c3-51fc-aa5a-f5e51c7046f2",
+      "name": "Answer Twilio (voicemail)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sms-reply",
+        "authentication": "basicAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "20fa6e0f-b6cd-5eaf-a07a-36e591b49b44",
+      "name": "Twilio: text received",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Twilio webhook login"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<Response/>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/xml"
+              }
+            ]
+          }
+        }
+      },
+      "id": "c96817bd-3bc1-5d9e-a944-14e24ce0d05b",
+      "name": "Answer Twilio (text)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "id": "01fe8ec6-6466-5ecd-bc0e-d8eb365a6a0e",
+      "name": "Every evening 7pm",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        600
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c7ca3d7d-ec5b-5f41-8928-53d849c7a146",
+      "name": "Test with demo calls",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One day of demo phone activity for a fictional plumbing shop (Bluepoint Plumbing & Drain),\n// shaped like Twilio's webhooks. Fake names, 555-01xx numbers. Times are Tuesday Dec 1, 2026,\n// Arizona time (UTC-7), so the demo gives the same result whenever it runs.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "d98ea805-7b39-5b8a-ac2f-e7e6e8753420",
+      "name": "Demo events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Shop settings: the one node a shop edits. It also works out what kind of event came in\n// (missed call, voicemail, text reply or the daily summary) so the next node can route it.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "e4a4e1e2-3778-59b3-b0e9-8889775ce85e",
+      "name": "Shop settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c3fac004-23cd-59ea-b9fc-9f55ff32eee1",
+                    "leftValue": "={{ $json.kind }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "call"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Missed call"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "de338d9c-e6b0-5729-8fb2-37b1ae731327",
+                    "leftValue": "={{ $json.kind }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "voicemail"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Voicemail"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b0ca5b4d-b842-5f28-b7b5-ae2dbb899dc9",
+                    "leftValue": "={{ $json.kind }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "reply"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "eb418e73-60d3-54f6-83f2-ea3b4b7dc49c",
+                    "leftValue": "={{ $json.kind }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "summary"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Daily summary"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1ad3a28f-0822-545c-bc76-c74e50a37af1",
+      "name": "What happened?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        700,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Missed call: decide whether to text the caller back, and what to log in HubSpot.\n// Output: one item per action (sms, crm). Answered calls only count toward the daily summary.\n// Demo runs keep their own scratch state, so they never touch real opt-outs or counts.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "23f6c9f2-6541-5943-9b9a-116972b1ae42",
+      "name": "Check the call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Voicemail: check the transcript for emergency words, then build a prompt asking Claude to triage it.\n// Emergencies are decided by these rules OR by Claude, so an AI outage or a bad reply can never hide one.\n// Demo runs keep their own scratch state, so they never touch real opt-outs or counts.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "92224741-52d9-5e23-af59-14e7aa3b34f9",
+      "name": "Read the voicemail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "641388ee-f848-5420-b30f-e4f3eb815977",
+              "leftValue": "={{ $json.askAI }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c58f287b-7b86-5356-aadb-ab45a9f25dbd",
+      "name": "Ask Claude? (voicemail)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {}
+      },
+      "id": "2d47d8ab-3cd5-518f-848e-3bb57414fe90",
+      "name": "Claude: triage voicemail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        160
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Anthropic API key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read Claude's triage (or fall back to the keyword rules), then decide the actions:\n// a HubSpot note always; for an emergency, a text to the on-call plumber and one to the caller.\n// Demo runs keep their own scratch state, so they never touch real opt-outs or counts.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "6bc4e29d-e9e9-544a-9e66-ab24de5b8636",
+      "name": "Triage voicemail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Text reply from a caller: handle STOP/START, spot emergencies, and build a prompt asking Claude\n// to pull the job details out of the message. Opt-out replies are never sent to Claude.\n// Demo runs keep their own scratch state, so they never touch real opt-outs or counts.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "f279c2b9-5d6c-5f61-ad45-07f6057f0a55",
+      "name": "Read the reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bef81622-eb79-538d-ba09-bc9337bad4c4",
+              "leftValue": "={{ $json.askAI }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9c1bf647-2e0b-5084-87fb-d72a5e9a1131",
+      "name": "Ask Claude? (reply)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {}
+      },
+      "id": "94184344-f595-554c-a28b-7b2b540d0ac6",
+      "name": "Claude: read the reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        420
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Anthropic API key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn a text reply into actions: a lead email to the dispatcher, a HubSpot note, a one-time\n// \"got it\" text, and for an emergency a text to the on-call plumber. Nothing is AI-written to customers.\n// Demo runs keep their own scratch state, so they never touch real opt-outs or counts.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "b4078b51-ff67-57f6-8754-7cd65a6e0e2b",
+      "name": "Triage reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Evening summary for the owner, covering everything since the last summary. If no calls reached\n// the workflow on a business day, the subject says so: that usually means the Twilio hookup broke.\n// Demo runs keep their own scratch state, so they never touch real opt-outs or counts.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "08337551-581e-53f4-8548-9073ee002669",
+      "name": "Daily summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "55417412-32f1-5a6e-8cba-3f69f1a15fe7",
+                    "leftValue": "={{ $json.demo }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Demo (send nothing)"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "92233037-32fe-5e94-850b-dbee9e9b8941",
+                    "leftValue": "={{ $json.type }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "sms"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "915a1376-6114-56e4-8752-cddebbf2bdf0",
+                    "leftValue": "={{ $json.type }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "email"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Email"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b60285be-d488-508c-b014-71d88c7223b4",
+                    "leftValue": "={{ $json.type }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "crm"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HubSpot note"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6f3c9c39-f788-5e85-882f-ea0d86869903",
+      "name": "Send by type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1880,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Demo only: list every text, email and HubSpot note the live workflow would have sent.\n// Nothing leaves n8n on the demo path, and Claude isn't called: the demo uses saved Claude replies.\n// This node runs once per path (calls, voicemails, replies, summary); each run adds to the list,\n// so the last run shows the whole day. Test runs never save workflow data, so the list starts fresh.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "0527e0ac-3b1c-5fa9-a607-c511855c33f6",
+      "name": "Demo report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2140,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "from": "={{ $json.from }}",
+        "to": "={{ $json.to }}",
+        "message": "={{ $json.trialBody || $json.body }}",
+        "options": {}
+      },
+      "id": "7db3d8a8-9d81-5172-93e4-64d4711b6045",
+      "name": "Send text",
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        2140,
+        300
+      ],
+      "credentials": {
+        "twilioApi": {
+          "name": "Twilio"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// After Twilio: turn every text that failed into an email to the dispatcher, so the person still gets a call.\n// Twilio's error items don't say who the text was for, so match them by position to the items\n// \"Send by type\" routed to Text (output 1): Twilio returns one item per text, in the same order.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "51d90eb9-4500-5646-a07c-a965de8dc749",
+      "name": "Check text result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ed3d6579-cdd0-5011-a706-a54d4a462785",
+      "name": "Email dispatcher: text failed",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2580,
+        300
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "366d4b34-784d-5cd6-8c3d-df43b925f9fd",
+      "name": "Send email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2140,
+        520
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {}
+      },
+      "id": "22c2460a-d9c9-5dba-9454-e2755e71da0c",
+      "name": "Find contact by phone",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2140,
+        740
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "name": "HubSpot"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// After the HubSpot phone search: use the contact it found, or mark the caller as new.\n// HubSpot's search can take a minute to find a contact created moments ago, so a reply or voicemail\n// right after a missed call would get a second contact. \"Remember contact\" keeps the contacts this\n// workflow created in the last hour, and they are used when the search comes back empty.\n// HubSpot notes are HTML, so the note is escaped (callers' words can contain < or &).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "74990514-b826-5deb-85dc-b43b3fcd7ae9",
+      "name": "Match contact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2360,
+        740
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e504b1af-1267-5e5b-bad8-2ccd552e4760",
+              "leftValue": "={{ $json.isNew }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4ad1fce3-f40f-5fc3-b0b3-f1ca76b873ad",
+      "name": "New caller?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2580,
+        740
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {}
+      },
+      "id": "ddcbbc68-58c3-50ec-bb02-8c2cfb31f594",
+      "name": "Create contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2800,
+        680
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "name": "HubSpot"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/notes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {}
+      },
+      "id": "4707bb1c-0740-58a7-b6fd-917dbec8f593",
+      "name": "Add call note",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3240,
+        760
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "name": "HubSpot"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "width": 700,
+        "height": 300,
+        "content": "## Missed-call recovery\nRuckman Automation sample for a plumbing company (Bluepoint Plumbing & Drain, fictional).\n\nWhen a call goes unanswered: text the caller back within seconds, log the call on their HubSpot contact, text the on-call plumber about emergencies (burst pipe, flooding, gas smell), and email the dispatcher each lead that replies. The owner gets a summary every evening, with an alarm if no calls came in on a business day.\n\n**Demo:** click *Test workflow* on 'Test with demo calls'. Nothing is sent; see *Demo report*.\n**Live:** fill in *Shop settings*, connect the credentials, point Twilio at the three webhooks, turn the workflow on."
+      },
+      "id": "7209948d-32d1-5d65-950b-80fe07a336f6",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -330
+      ]
+    },
+    {
+      "parameters": {
+        "width": 260,
+        "height": 140,
+        "content": "**Edit *Shop settings* first.** Business name, phone numbers, emails, hours and time zone all live there.",
+        "color": 4
+      },
+      "id": "ca7387df-f1b2-5558-9445-6b58fb5ac39c",
+      "name": "Note: settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 130,
+        "content": "Emergencies are flagged by keyword rules **or** by Claude, so an AI outage can't hide one. Claude only reads and summarizes; every text a customer gets is a fixed message you can edit in the code.",
+        "color": 4
+      },
+      "id": "623d50e5-1147-5005-9729-7e90f618da70",
+      "name": "Note: safety",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 160,
+        "content": "**If something fails, someone hears about it.** A text that won't send emails the dispatcher. HubSpot, Gmail and Claude calls retry. Any other failure runs the *Missed-call recovery: error alert* workflow, which emails the owner.",
+        "color": 4
+      },
+      "id": "fd94f571-1daf-5323-b857-172287dd5add",
+      "name": "Note: failures",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2100,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// After \"Create contact\": remember the new contact for an hour, until HubSpot's search can find it\n// (see match_contact.js). Entries older than an hour are dropped so the list stays small.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "3ed08188-f466-4f90-837d-cb8d69d97a54",
+      "name": "Remember contact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3020,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -570
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "Twilio: call not answered": {
+      "main": [
+        [
+          {
+            "node": "Answer Twilio (voicemail prompt)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twilio: voicemail transcribed": {
+      "main": [
+        [
+          {
+            "node": "Answer Twilio (voicemail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twilio: text received": {
+      "main": [
+        [
+          {
+            "node": "Answer Twilio (text)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test with demo calls": {
+      "main": [
+        [
+          {
+            "node": "Demo events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Twilio (voicemail prompt)": {
+      "main": [
+        [
+          {
+            "node": "Shop settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Twilio (voicemail)": {
+      "main": [
+        [
+          {
+            "node": "Shop settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Twilio (text)": {
+      "main": [
+        [
+          {
+            "node": "Shop settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every evening 7pm": {
+      "main": [
+        [
+          {
+            "node": "Shop settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo events": {
+      "main": [
+        [
+          {
+            "node": "Shop settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shop settings": {
+      "main": [
+        [
+          {
+            "node": "What happened?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What happened?": {
+      "main": [
+        [
+          {
+            "node": "Check the call",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read the voicemail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read the reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Daily summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the voicemail": {
+      "main": [
+        [
+          {
+            "node": "Ask Claude? (voicemail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Claude? (voicemail)": {
+      "main": [
+        [
+          {
+            "node": "Claude: triage voicemail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Triage voicemail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: triage voicemail": {
+      "main": [
+        [
+          {
+            "node": "Triage voicemail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the reply": {
+      "main": [
+        [
+          {
+            "node": "Ask Claude? (reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Claude? (reply)": {
+      "main": [
+        [
+          {
+            "node": "Claude: read the reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Triage reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: read the reply": {
+      "main": [
+        [
+          {
+            "node": "Triage reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the call": {
+      "main": [
+        [
+          {
+            "node": "Send by type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage voicemail": {
+      "main": [
+        [
+          {
+            "node": "Send by type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage reply": {
+      "main": [
+        [
+          {
+            "node": "Send by type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily summary": {
+      "main": [
+        [
+          {
+            "node": "Send by type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send by type": {
+      "main": [
+        [
+          {
+            "node": "Demo report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find contact by phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send text": {
+      "main": [
+        [
+          {
+            "node": "Check text result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check text result": {
+      "main": [
+        [
+          {
+            "node": "Email dispatcher: text failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find contact by phone": {
+      "main": [
+        [
+          {
+            "node": "Match contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match contact": {
+      "main": [
+        [
+          {
+            "node": "New caller?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New caller?": {
+      "main": [
+        [
+          {
+            "node": "Create contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add call note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create contact": {
+      "main": [
+        [
+          {
+            "node": "Remember contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remember contact": {
+      "main": [
+        [
+          {
+            "node": "Add call note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}
