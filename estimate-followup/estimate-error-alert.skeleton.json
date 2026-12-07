@@ -1,0 +1,88 @@
+{
+  "name": "Estimate follow-up: error alert (public skeleton)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7f3b2acf-a70c-42ba-9e3b-0a8798b78b0b",
+      "name": "When the follow-up fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "STUB: the owner's email",
+        "subject": "={{ 'Estimate follow-up failed' + ($json.execution.lastNodeExecuted ? ' at ' + $json.execution.lastNodeExecuted : '') }}",
+        "emailType": "html",
+        "message": "={{ '<p><b>' + $json.workflow.name + '</b> failed' + ($json.execution.lastNodeExecuted ? ' at <b>' + $json.execution.lastNodeExecuted + '</b>' : '') + '.</p><p>Error: ' + ($json.execution.error?.message || 'unknown') + '</p><p><a href=\"' + ($json.execution.url || '') + '\">Open the failed run in n8n</a></p><p>Today\\'s follow-up drafts and summary are missing until this is fixed. Drafts already in Gmail are fine; the next run picks up where this one stopped.</p>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "9fc8ee85-4475-4456-b0a6-f956cfc09c39",
+      "name": "Email the owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 170,
+        "content": "## Estimate follow-up: error alert\nEmails the owner when the estimate follow-up fails.\n\nIn the main workflow, open **Settings > Error workflow** and pick this one. Change the address in *Email the owner*, then click **Publish** (n8n only runs error workflows that are published)."
+      },
+      "id": "80bc6635-e7d9-4c4a-927b-c4bd8adfe4b0",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -440
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "When the follow-up fails": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

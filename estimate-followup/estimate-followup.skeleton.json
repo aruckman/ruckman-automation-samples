@@ -1,0 +1,847 @@
+{
+  "name": "Estimate follow-up (Ruckman Automation sample) (public skeleton)",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 720,
+        "height": 400,
+        "content": "## Estimate follow-up\nRuckman Automation sample for an HVAC company (Ridgeline Heating & Air, fictional).\n\nEvery morning: read recent QuickBooks Online estimates, and for each one that's still Pending decide what's due: a follow-up on day 3, 7 or 14 (Claude writes it, saved to **Gmail Drafts** for a person to send), the owner's *likely lost* list from day 21, or skip it (accepted or converted, no email, do-not-contact, already drafted). A Google Sheet holds the do-not-contact list and the follow-up log, so a rerun never drafts twice. The owner gets one summary email.\n\n**Demo:** click *Execute workflow* on 'Test with demo data' (no accounts needed), then open *Demo report*.\n**Live:** fill in *Shop settings*, connect the credentials, then test from 'Every day 8am'."
+      },
+      "id": "9d2b9781-a916-428b-8ef8-585a641bcf59",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 150,
+        "content": "**Drafts only.** Nothing reaches a customer without a person sending it. Claude never sees prices or dates, and *Check draft* replaces any reply that mentions a price, discount, deadline, date or a number not on the estimate with a plain template."
+      },
+      "id": "3fdd9a43-5b81-474b-8620-658e42a797f4",
+      "name": "Note: drafts only",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1940,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "width": 560,
+        "height": 170,
+        "content": "**Never a silent green run.** The summary goes out every day, also when nothing is due. QuickBooks returning no estimates is a warning, not a quiet day. A draft Gmail couldn't save, or a log row the sheet refused, is listed at the top with what to do. Any other failure runs the *Estimate follow-up: error alert* workflow."
+      },
+      "id": "52556c1e-c21c-4306-84f7-c2f1a0d488de",
+      "name": "Note: never silent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1940,
+        780
+      ]
+    },
+    {
+      "parameters": {
+        "width": 380,
+        "height": 110,
+        "content": "Edit **Shop settings** first: business name, owner email, time zone, the Google Sheet id and the follow-up days."
+      },
+      "id": "be589d03-6386-4498-b4b4-0edc07ab4b85",
+      "name": "Note: settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "92d55382-751c-4750-98e5-305c1a02e469",
+      "name": "Every day 8am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b155a681-716e-46ee-b5a2-03f532e76570",
+      "name": "Test with demo data",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Demo data for Ridgeline Heating & Air (fictional): 15 estimates shaped like the QuickBooks Online\n// Estimate API, the two Google Sheet tabs, and saved examples of Claude's replies, so the demo\n// needs no accounts. \"Today\" is Monday, December 7, 2026. Fake names, example.com emails.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "9d212272-dd53-47e4-8e39-a6125c2c0512",
+      "name": "Demo data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Everything a shop changes lives here. The rest of the workflow reads these settings.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "2aa40f46-b788-4454-af63-ebbfaae9f493",
+      "name": "Shop settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6c93af98-62b3-4014-bedd-f2506e9afb79",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "17fbdb9c-ae2b-4244-869e-55036833e4ec",
+      "name": "Demo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "estimate",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 1000,
+        "filters": {
+          "query": "STUB"
+        }
+      },
+      "id": "f683ebe4-e4c1-467c-b4fd-38982e171e5b",
+      "name": "Get recent estimates",
+      "type": "n8n-nodes-base.quickbooks",
+      "typeVersion": 1,
+      "position": [
+        880,
+        140
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Shop settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Do Not Contact",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "6b1bfb47-ec81-45fd-9580-3f316472c26b",
+      "name": "Read do-not-contact list",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        140
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Shop settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Follow-up Log",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "eaefa003-467c-40a7-8b52-ecc2daa7cfe2",
+      "name": "Read follow-up log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        140
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Live path: put the QuickBooks estimates and both Google Sheet tabs into one item, the same shape\n// the demo data has. A QuickBooks search or an empty sheet can return one item with no data, so\n// every list drops rows without the fields it needs.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "2d37a1ea-344a-46e9-b206-b634240cbcf0",
+      "name": "Gather",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide what happens to each estimate today: draft a follow-up, skip it (with the reason),\n// put it on the owner's likely-lost list, or wait. One item per estimate, so the owner summary\n// accounts for every one. The Follow-up Log is the memory: a stage that's in it is never drafted\n// again, so a rerun can't create a duplicate draft.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "47efe680-3ecc-4020-8584-7e44de7a09d7",
+      "name": "Plan follow-ups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One prompt per follow-up to draft. Warmer at day 3, more direct at day 14. Claude gets the\n// customer's name and the job in the estimate's words: no prices, no dates, no expiry, so it has\n// nothing to misquote. check_draft.js still checks every reply.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "8adbf027-4f39-40ef-b1ef-12177c994287",
+      "name": "Build prompts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8de450d1-89db-4086-912d-d7d4d46da54f",
+              "leftValue": "={{ $json.askAI }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e940f0a5-5cc3-4033-a997-a89905df79c1",
+      "name": "Ask Claude?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {}
+      },
+      "id": "cb9feece-d3dc-48bd-be1c-8b634ae5ea60",
+      "name": "Claude: write follow-up",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read Claude's reply and check it before it becomes a draft. A reply that can't be read, or that\n// mentions a price, a discount, a deadline, a date or a number that isn't on the estimate, is\n// replaced by the plain template for that stage, so a draft always gets made and never promises\n// something the shop didn't offer. The reason is kept: the owner summary counts every fallback,\n// so a rule that trips on normal words shows up and can be tuned.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "69a73eff-f991-4ab3-8e48-c2404c93bb78",
+      "name": "Check draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b5dbcbb3-9d62-4a39-8572-91ff941d8df8",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "332e167b-fe36-45dc-8afe-498c17356b3d",
+      "name": "Live run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2860,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "sendTo": "={{ $json.email }}"
+        }
+      },
+      "id": "6e927d7d-a4b6-453c-bcdf-18610f7f4a70",
+      "name": "Create Gmail draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3080,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// One Follow-up Log row per draft that Gmail confirmed. The row is written only after the draft\n// exists: if Gmail fails, nothing is logged and tomorrow's run tries that follow-up again.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "ddf4d352-3dd8-4698-994f-545ce0f1d21d",
+      "name": "Log rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Shop settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Follow-up Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "0766f108-cd04-412c-a87c-afcb517e39b1",
+      "name": "Add to follow-up log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3520,
+        -100
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// The drafts exist in Gmail, but the Follow-up Log couldn't be updated. Tomorrow's run would draft\n// them again, so the owner summary says which rows to add to the sheet by hand. The sheet append\n// is one call for all rows, so when it fails, every row from this run is missing.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "6e4c72c5-ffaf-4f9b-b9da-eeeeabf4cec5",
+      "name": "Log failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gmail couldn't save these drafts, even after retries. They aren't logged, so the next run tries\n// again; the owner summary lists them today so nobody assumes they're waiting in Drafts.\n// When Gmail fails as a whole (an expired sign-in), n8n sends one error item that isn't paired to\n// a draft: then every draft in this run counts as failed.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "827d4c3b-3294-4f10-be49-0bbd789f920d",
+      "name": "Draft failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The owner's daily email: open estimate dollars by stage, drafts created, template fallbacks (with\n// the reason, to tune the checks), the likely-lost call list and everything skipped, with why.\n// Runs after the draft branch and reads it, so failures there show up here, at the top.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "fab2d579-fcc2-454d-8dc4-aa4cc676bc49",
+      "name": "Build owner summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "102fb660-78f0-4d4f-9b21-6c09021bd17d",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a304dccd-ec40-40a1-98f4-89869afab70f",
+      "name": "Send it?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "18e9382b-8e8e-4c0e-bb0e-5dfa7b323627",
+      "name": "Email the owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2420,
+        440
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Demo only: show the owner email's subject and each decision as a row, instead of sending.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "10dcbdcb-b0e1-4a1f-a850-b8f285c59a9a",
+      "name": "Demo report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -800
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "Every day 8am": {
+      "main": [
+        [
+          {
+            "node": "Shop settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test with demo data": {
+      "main": [
+        [
+          {
+            "node": "Demo data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo data": {
+      "main": [
+        [
+          {
+            "node": "Shop settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shop settings": {
+      "main": [
+        [
+          {
+            "node": "Demo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo?": {
+      "main": [
+        [
+          {
+            "node": "Plan follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get recent estimates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get recent estimates": {
+      "main": [
+        [
+          {
+            "node": "Read do-not-contact list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read do-not-contact list": {
+      "main": [
+        [
+          {
+            "node": "Read follow-up log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read follow-up log": {
+      "main": [
+        [
+          {
+            "node": "Gather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gather": {
+      "main": [
+        [
+          {
+            "node": "Plan follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan follow-ups": {
+      "main": [
+        [
+          {
+            "node": "Build prompts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build owner summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build prompts": {
+      "main": [
+        [
+          {
+            "node": "Ask Claude?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Claude?": {
+      "main": [
+        [
+          {
+            "node": "Claude: write follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: write follow-up": {
+      "main": [
+        [
+          {
+            "node": "Check draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check draft": {
+      "main": [
+        [
+          {
+            "node": "Live run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live run?": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Gmail draft": {
+      "main": [
+        [
+          {
+            "node": "Log rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Draft failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log rows": {
+      "main": [
+        [
+          {
+            "node": "Add to follow-up log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to follow-up log": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Log failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build owner summary": {
+      "main": [
+        [
+          {
+            "node": "Send it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send it?": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Demo report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}
