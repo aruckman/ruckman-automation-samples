@@ -73,6 +73,18 @@ flowchart LR
 
 ![The failure alert from a scheduled run](screenshots/4-failure-alert.png)
 
+## From the live sandbox run
+
+![The open estimates in the QuickBooks sandbox: 8 pending, 1 accepted, plus Intuit's own sample estimates](screenshots/8-quickbooks-estimates.png)
+
+![A day-3 follow-up: warmer than day 14, greets by first name, no prices](screenshots/7-day3-draft.png)
+
+![The follow-up log in Google Sheets: one row per draft, so a rerun never drafts it again](screenshots/5-followup-log.png)
+
+![A rerun's summary: one new draft, and every skip with its reason and next date](screenshots/6-rerun-summary.png)
+
+![The live runs in n8n, all green](screenshots/9-live-runs.png)
+
 ## Acceptance tests
 
 | Test | Input | Expected | Actual | Pass |
