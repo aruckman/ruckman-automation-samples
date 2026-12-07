@@ -1,0 +1,754 @@
+{
+  "name": "Job-to-invoice check (Ruckman Automation sample) (public skeleton)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "bfbe8340-6f12-543e-92ae-57a5917801e0",
+      "name": "Every weekday 6am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "19345985-6b87-5b58-8bfb-e88ab148bd3c",
+      "name": "Test with demo data",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Demo data for Copperline Electric (fictional): a completed-jobs export as it comes out of the\n// field-service app, and the QuickBooks invoices for the same weeks. \"Today\" is Thursday, Dec 3, 2026.\n// Six problems are planted; the rest match.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "7ef7b192-b077-55c0-bc4c-9214c49a784b",
+      "name": "Demo data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Everything a shop changes lives here. The rest of the workflow reads these settings.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "766b8218-cd33-5920-9ef9-65e7efa31792",
+      "name": "Shop settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "56ca636d-6a70-5323-9b60-bd7a674c1dd8",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "83426cef-a4bf-52f0-ab0b-9f1874a4048b",
+      "name": "Demo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/drive/v3/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "STUB"
+            },
+            {
+              "name": "orderBy",
+              "value": "STUB"
+            },
+            {
+              "name": "pageSize",
+              "value": "STUB"
+            },
+            {
+              "name": "fields",
+              "value": "STUB"
+            },
+            {
+              "name": "supportsAllDrives",
+              "value": "STUB"
+            },
+            {
+              "name": "includeItemsFromAllDrives",
+              "value": "STUB"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cef6e07a-5afe-5ced-bec4-b04dd7a65e9e",
+      "name": "Find newest export",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        240
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Google Drive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// After the Drive lookup: is there an export, and is it recent? An old export would make a clean\n// report that means nothing, so it is reported as a problem instead.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "d79593c7-6b3e-5fa9-b44f-f77936172949",
+      "name": "Check export",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2fdbd18-91db-54ce-92dd-9f60587b79a7",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "33d7a7af-1ac2-59a4-afaf-02be8bc5556b",
+      "name": "Export found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.export.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "7c4f216f-4ce5-5786-b1a2-697c75ae924b",
+      "name": "Download the export",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1540,
+        140
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Google Drive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "77966a0c-1be9-5711-9ac0-acafdc9a18b6",
+      "name": "Read the export",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "invoice",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 1000,
+        "filters": {
+          "query": "STUB"
+        }
+      },
+      "id": "a9aabaff-4d0e-560f-b816-4100c468e484",
+      "name": "Get recent invoices",
+      "type": "n8n-nodes-base.quickbooks",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        140
+      ],
+      "credentials": {
+        "quickBooksOAuth2Api": {
+          "name": "QuickBooks sandbox"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Put the export rows and the QuickBooks invoices into one item for the comparison.\n// The QuickBooks node runs once and returns one empty item when it finds nothing. That item can\n// come back with no json at all, so every read is guarded.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "ac9e91e7-c107-5a11-9772-aa918bef256e",
+      "name": "Gather",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compare completed jobs from the field-service export with QuickBooks invoices.\n// The code decides every flag and every dollar amount. Claude only adds a one-line note later.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "a782c9ff-b0f2-57a5-a940-3f83380fbe67",
+      "name": "Compare jobs and invoices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c7e2377c-05b4-5979-8eff-b64bbe39abfd",
+              "leftValue": "={{ $json.askAI }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5d2b92f6-94bc-5927-8856-b788fa97a745",
+      "name": "Ask Claude?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {}
+      },
+      "id": "527fff9b-d111-5153-9325-359a7c82a185",
+      "name": "Claude: notes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        320
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Anthropic API key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the bookkeeper's email. It goes out every weekday, also when everything matches, so a\n// missing email means the check didn't run (and the error alert says why).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "f3f3fcb4-8fd7-5a76-9e18-0aca918786f2",
+      "name": "Build report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "99c1070a-7dd4-5266-ad97-fbe4d0076ce0",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fd761120-e8d2-53ac-ac15-447c52bb87bd",
+      "name": "Send it?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3e13ad47-7546-50e2-9c19-0d277261db51",
+      "name": "Email the bookkeeper",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3520,
+        320
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Demo only: show the email's subject and its table as rows, instead of sending it.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "c0797a26-f8cf-522f-a82b-c78858225b70",
+      "name": "Demo report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3520,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "width": 640,
+        "height": 300,
+        "content": "## Job-to-invoice check\nRuckman Automation sample for an electrical contractor (Copperline Electric, fictional).\n\nEvery weekday morning: read the newest completed-jobs export from the field-service app (Jobber, Housecall Pro or ServiceTitan) in a Google Drive folder, compare it with the QuickBooks invoices, and email the bookkeeper what doesn't line up, biggest amounts first: jobs not invoiced, invoiced for less or more, invoiced twice, billed to a different customer, and invoices with no job.\n\n**Demo:** click *Test workflow* on 'Test with demo data'. Nothing is sent; see *Demo report*.\n**Live:** fill in *Shop settings*, connect the credentials, then turn the workflow on."
+      },
+      "id": "dba9756a-f233-53bb-b01d-122b602076c5",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "width": 560,
+        "height": 200,
+        "content": "**Read-only.** This workflow reads QuickBooks and never changes it. The code decides every flag and every dollar amount; Claude only adds a one-line note to each problem.",
+        "color": 5
+      },
+      "id": "d3c5e359-7931-5a8f-a4d6-9a25958928a5",
+      "name": "Note: read-only",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "width": 620,
+        "height": 210,
+        "content": "**Never a silent green run.** The email goes out every weekday, also when everything matches. A missing or old export, wrong columns, or QuickBooks returning no invoices each send a warning instead of an all-clear. If Claude is down, the report still lists every problem. Any other failure runs the error alert workflow.",
+        "color": 4
+      },
+      "id": "4caad62a-9b29-518f-bbe7-b255678532b2",
+      "name": "Note: never silent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "width": 300,
+        "height": 150,
+        "content": "Edit **Shop settings** first: business name, bookkeeper email, Drive folder, time zone and the export's column names.",
+        "color": 4
+      },
+      "id": "1dc986f9-f370-5fbf-b3e8-b9917ad7b1e8",
+      "name": "Note: settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -400
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "Every weekday 6am": {
+      "main": [
+        [
+          {
+            "node": "Shop settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test with demo data": {
+      "main": [
+        [
+          {
+            "node": "Demo data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo data": {
+      "main": [
+        [
+          {
+            "node": "Shop settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shop settings": {
+      "main": [
+        [
+          {
+            "node": "Demo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo?": {
+      "main": [
+        [
+          {
+            "node": "Compare jobs and invoices",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find newest export",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find newest export": {
+      "main": [
+        [
+          {
+            "node": "Check export",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check export": {
+      "main": [
+        [
+          {
+            "node": "Export found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export found?": {
+      "main": [
+        [
+          {
+            "node": "Download the export",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compare jobs and invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download the export": {
+      "main": [
+        [
+          {
+            "node": "Read the export",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the export": {
+      "main": [
+        [
+          {
+            "node": "Get recent invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get recent invoices": {
+      "main": [
+        [
+          {
+            "node": "Gather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gather": {
+      "main": [
+        [
+          {
+            "node": "Compare jobs and invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare jobs and invoices": {
+      "main": [
+        [
+          {
+            "node": "Ask Claude?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Claude?": {
+      "main": [
+        [
+          {
+            "node": "Claude: notes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: notes": {
+      "main": [
+        [
+          {
+            "node": "Build report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build report": {
+      "main": [
+        [
+          {
+            "node": "Send it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send it?": {
+      "main": [
+        [
+          {
+            "node": "Email the bookkeeper",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Demo report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

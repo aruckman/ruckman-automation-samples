@@ -1,0 +1,93 @@
+{
+  "name": "Job-to-invoice check: error alert (public skeleton)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "82b987be-c013-5369-af30-f651586c22e0",
+      "name": "When the job check fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "STUB: the owner's email",
+        "subject": "={{ 'Job-to-invoice check failed' + ($json.execution.lastNodeExecuted ? ' at ' + $json.execution.lastNodeExecuted : '') }}",
+        "emailType": "html",
+        "message": "={{ '<p><b>' + $json.workflow.name + '</b> failed' + ($json.execution.lastNodeExecuted ? ' at <b>' + $json.execution.lastNodeExecuted + '</b>' : '') + '.</p><p>Error: ' + ($json.execution.error?.message || 'unknown') + '</p><p><a href=\"' + ($json.execution.url || '') + '\">Open the failed run in n8n</a></p><p>Today\\'s job check email is missing until this is fixed.</p>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d004e3f4-1079-584a-bfc6-6b5ba7583f64",
+      "name": "Email the bookkeeper",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 170,
+        "content": "## Job-to-invoice check: error alert\nEmails the bookkeeper when the job check fails.\n\nIn the main workflow, open **Settings > Error workflow** and pick this one. Change the address in *Email the bookkeeper*, then click **Publish** (n8n only runs error workflows that are published)."
+      },
+      "id": "f3200c59-6419-5f5d-8821-6525a58e5b01",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -440
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "When the job check fails": {
+      "main": [
+        [
+          {
+            "node": "Email the bookkeeper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

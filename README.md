@@ -14,6 +14,7 @@ clients.
 |---|---|---|
 | [QuickBooks overdue follow-up](qbo-overdue-followup/) | HVAC | Every Monday: finds overdue QuickBooks Online invoices, has Claude draft a reminder per customer as a Gmail draft for a person to review, and emails the owner an aging summary that matches QuickBooks to the cent. |
 | [Missed-call recovery](missed-call-recovery/) | Plumbing | Texts missed callers back within seconds, texts the on-call plumber about emergencies, turns text replies into leads for the dispatcher, and logs every call in HubSpot. |
+| [Job-to-invoice check](job-invoice-check/) | Electrical | Every weekday: compares the field-service app's completed jobs with QuickBooks invoices and emails the bookkeeper what was never billed, billed short, billed twice or billed to the wrong customer. Read-only. |
 
 ## How every workflow is built
 
