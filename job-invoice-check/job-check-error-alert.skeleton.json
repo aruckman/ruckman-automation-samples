@@ -14,7 +14,7 @@
     },
     {
       "parameters": {
-        "sendTo": "STUB: the owner's email",
+        "sendTo": "STUB: the bookkeeper's email",
         "subject": "={{ 'Job-to-invoice check failed' + ($json.execution.lastNodeExecuted ? ' at ' + $json.execution.lastNodeExecuted : '') }}",
         "emailType": "html",
         "message": "={{ '<p><b>' + $json.workflow.name + '</b> failed' + ($json.execution.lastNodeExecuted ? ' at <b>' + $json.execution.lastNodeExecuted + '</b>' : '') + '.</p><p>Error: ' + ($json.execution.error?.message || 'unknown') + '</p><p><a href=\"' + ($json.execution.url || '') + '\">Open the failed run in n8n</a></p><p>Today\\'s job check email is missing until this is fixed.</p>' }}",

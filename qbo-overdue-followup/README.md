@@ -47,9 +47,9 @@ flowchart LR
 
 | Test | Input | Expected | Actual | Pass |
 |---|---|---|---|---|
-| Live sandbox run | Intuit's QuickBooks sandbox company | Summary total equals QuickBooks' overdue total | $1,525.50 in both, 9 customers | ✅ |
+| Live sandbox run (December 9, 2026) | Intuit's QuickBooks sandbox company | Summary total equals QuickBooks' overdue total | $4,127.67 in both, 14 customers | ✅ |
 | Partly paid invoices | Sandbox invoices with partial payments | Only the balance still due counts | Matches QuickBooks to the cent | ✅ |
-| Reminder drafts | 9 overdue customers | 9 Gmail drafts, none sent | 9 drafts, none sent | ✅ |
+| Reminder drafts | 14 overdue customers | 14 Gmail drafts, none sent | 14 drafts, none sent | ✅ |
 | Demo path in n8n | 7 demo invoices, no accounts | 5 overdue, 4 customers, $10,410.50 | 5 overdue, 4 customers, $10,410.50 | ✅ |
 | Nothing overdue | All invoices current | Weekly email says nothing is overdue | Email says nothing is overdue | ✅ |
 | Broken connection | QuickBooks returns no invoices | Connection warning, not "nothing overdue" | Connection warning | ✅ |
@@ -59,22 +59,28 @@ The live tests ran in n8n against the sandbox. The last three run in the logic's
 
 ## Screenshots
 
-The workflow after a live run, with item counts on each step:
+From the live sandbox run on December 9, 2026.
 
-![n8n canvas after a live run](screenshots/1-canvas.png)
+The owner summary: $4,127.67 overdue across 14 customers, oldest first:
 
-The owner summary email:
+![Owner summary email](screenshots/1-summary-email.png)
 
-![Owner summary email](screenshots/2-summary-email.png)
+A reminder waiting in Gmail Drafts for a property manager, listing both invoices for one property:
 
-A reminder draft waiting in Gmail Drafts:
+![Gmail reminder draft](screenshots/2-gmail-draft.png)
 
-![Gmail reminder draft](screenshots/3-gmail-draft.png)
+QuickBooks' own Overdue total for the same day: $4,127.67, the same to the cent. The workflow counts
+the balance still due, so partly paid invoices count only what is owed.
 
-QuickBooks' overdue list next to the summary. Both total $1,525.50. QuickBooks' Amount column is the
-original invoice total; the workflow counts the balance still due.
+![QuickBooks overdue invoices](screenshots/3-quickbooks-overdue.png)
 
-![QuickBooks overdue invoices next to the summary email](screenshots/4-qbo-vs-summary.png)
+The workflow after the run, with item counts on each step:
+
+![n8n canvas after a live run](screenshots/4-canvas.png)
+
+A failure alert. It names the failed step and links to the run:
+
+![Failure alert email](screenshots/5-failure-alert.png)
 
 ## Running costs (estimates)
 

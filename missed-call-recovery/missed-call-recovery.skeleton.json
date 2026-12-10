@@ -779,7 +779,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// After the HubSpot phone search: use the contact it found, or mark the caller as new.\n// HubSpot's search can take a minute to find a contact created moments ago, so a reply or voicemail\n// right after a missed call would get a second contact. \"Remember contact\" keeps the contacts this\n// workflow created in the last hour, and they are used when the search comes back empty.\n// HubSpot notes are HTML, so the note is escaped (callers' words can contain < or &).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+        "jsCode": "// After the HubSpot phone search: use the contact it found, or mark the caller as new.\n// HubSpot's search can take a minute to find a contact created moments ago, so a reply or voicemail\n// right after a missed call would get a second contact. \"Remember contact\" keeps the contacts this\n// workflow created in the last hour, and they are used when the search comes back empty.\n// HubSpot notes are HTML, so the note is escaped (callers' words can contain < or &).\n// The note also gets the real result of each text it mentions. The workflow runs one branch at a\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
       },
       "id": "74990514-b826-5deb-85dc-b43b3fcd7ae9",
       "name": "Match contact",
@@ -883,8 +883,8 @@
     {
       "parameters": {
         "width": 700,
-        "height": 300,
-        "content": "## Missed-call recovery\nRuckman Automation sample for a plumbing company (Bluepoint Plumbing & Drain, fictional).\n\nWhen a call goes unanswered: text the caller back within seconds, log the call on their HubSpot contact, text the on-call plumber about emergencies (burst pipe, flooding, gas smell), and email the dispatcher each lead that replies. The owner gets a summary every evening, with an alarm if no calls came in on a business day.\n\n**Demo:** click *Test workflow* on 'Test with demo calls'. Nothing is sent; see *Demo report*.\n**Live:** fill in *Shop settings*, connect the credentials, point Twilio at the three webhooks, turn the workflow on."
+        "height": 380,
+        "content": "## Missed-call recovery\nRuckman Automation sample for a plumbing company (Bluepoint Plumbing & Drain, fictional).\n\nWhen a call goes unanswered: text the caller back within seconds, log the call on their HubSpot contact, text the on-call plumber about emergencies (burst pipe, flooding, gas smell), and email the dispatcher each lead that replies. The owner gets a summary every evening, with an alarm if no calls came in on a business day.\n\n**Demo:** click *Execute workflow* on 'Test with demo calls'. Nothing is sent; see *Demo report*.\n**Live:** fill in *Shop settings*, connect the credentials, point Twilio at the three webhooks, turn the workflow on."
       },
       "id": "7209948d-32d1-5d65-950b-80fe07a336f6",
       "name": "Note",
@@ -892,7 +892,7 @@
       "typeVersion": 1,
       "position": [
         -40,
-        -330
+        -410
       ]
     },
     {
@@ -968,7 +968,7 @@
       "typeVersion": 1,
       "position": [
         -40,
-        -570
+        -650
       ],
       "id": "public-skeleton-note"
     }

@@ -450,8 +450,8 @@
     {
       "parameters": {
         "width": 640,
-        "height": 300,
-        "content": "## Job-to-invoice check\nRuckman Automation sample for an electrical contractor (Copperline Electric, fictional).\n\nEvery weekday morning: read the newest completed-jobs export from the field-service app (Jobber, Housecall Pro or ServiceTitan) in a Google Drive folder, compare it with the QuickBooks invoices, and email the bookkeeper what doesn't line up, biggest amounts first: jobs not invoiced, invoiced for less or more, invoiced twice, billed to a different customer, and invoices with no job.\n\n**Demo:** click *Test workflow* on 'Test with demo data'. Nothing is sent; see *Demo report*.\n**Live:** fill in *Shop settings*, connect the credentials, then turn the workflow on."
+        "height": 420,
+        "content": "## Job-to-invoice check\nRuckman Automation sample for an electrical contractor (Copperline Electric, fictional).\n\nEvery weekday morning: read the newest completed-jobs export from the field-service app (Jobber, Housecall Pro or ServiceTitan) in a Google Drive folder, compare it with the QuickBooks invoices, and email the bookkeeper what doesn't line up, biggest amounts first: jobs not invoiced, invoiced for less or more, invoiced twice, billed to a different customer, and invoices with no job.\n\n**Demo:** click *Execute workflow* on 'Test with demo data'. Nothing is sent; see *Demo report*.\n**Live:** fill in *Shop settings*, connect the credentials, then turn the workflow on."
       },
       "id": "dba9756a-f233-53bb-b01d-122b602076c5",
       "name": "Note",

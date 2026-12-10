@@ -67,33 +67,33 @@ saved as a CSV to a Drive folder. `example-export.csv` shows the format, with de
 | Wrong columns | Export with renamed columns | Email names what's missing | Names the missing columns | ✅ |
 | Empty QuickBooks result | Jobs, but no invoices | Connection warning, not 16 unbilled jobs | Connection warning | ✅ |
 | Claude fails | AI step errors | Full report, notes marked missing | Full report, notes marked missing | ✅ |
-| Live QuickBooks sandbox run | Demo jobs and invoices in a QuickBooks sandbox, export in Google Drive | The same six problems, $3,550.00 | The same six, $3,550.00, each with a note from Claude (screenshot 2) | ✅ |
-| No export (live) | Export removed from the Drive folder | "Didn't run" email, no all-clear | "Didn't run" email (screenshot 3) | ✅ |
+| Live QuickBooks sandbox run | Demo jobs and invoices in a QuickBooks sandbox, export in Google Drive | The same six problems, $3,550.00 | The same six, $3,550.00, each with a note from Claude (screenshot 1) | ✅ |
+| No export (live) | Export removed from the Drive folder | "Didn't run" email, no all-clear | "Didn't run" email (screenshot 5) | ✅ |
 | Error alert (live) | Wrong Drive folder in a published copy | Alert email with a link to the failed run | Alert email (screenshot 4) | ✅ |
 
 ## Screenshots
 
-From the live run against a QuickBooks Online sandbox (December 6, 2026). All jobs, customers and amounts are demo data.
+From the live run against a QuickBooks Online sandbox (December 9, 2026). All jobs, customers and amounts are demo data.
 
-The workflow after the live run, with item counts on each step:
+The bookkeeper's report: six problems, $3,550.00 to review, biggest amounts first, each with a note from Claude:
 
-![n8n canvas after the live run](screenshots/1-canvas.png)
-
-The bookkeeper's report: six problems, biggest amounts first, each with a note from Claude:
-
-![Job check report email](screenshots/2-report-email.png)
-
-With no export in the Drive folder, the email says the check didn't run, instead of an all-clear:
-
-![Didn't-run email](screenshots/3-didnt-run-email.png)
-
-Any other failure runs the error alert, with a link to the failed run:
-
-![Error alert email](screenshots/4-error-alert-email.png)
+![Job check report email](screenshots/1-report-email.png)
 
 The sandbox invoices the check read, including the duplicate (1108 and 1110) and the wrong customer (1111):
 
-![QuickBooks sandbox invoice list](screenshots/5-quickbooks-invoices.png)
+![QuickBooks sandbox invoice list](screenshots/2-quickbooks-invoices.png)
+
+The workflow after the live run, with item counts on each step:
+
+![n8n canvas after the live run](screenshots/3-canvas.png)
+
+Any other failure runs the error alert, which names the failed step and links to the run:
+
+![Error alert email](screenshots/4-error-alert-email.png)
+
+With no export in the Drive folder, the email says the check didn't run, instead of an all-clear (December 6 run):
+
+![Didn't-run email](screenshots/5-didnt-run-email.png)
 
 ## Running costs (estimates)
 

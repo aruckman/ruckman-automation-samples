@@ -61,10 +61,10 @@ flowchart LR
 | Test | Input | Expected | Actual | Pass |
 |---|---|---|---|---|
 | Missed call (live) | Missed-call event from Twilio | Caller texted, HubSpot lead created, note logged | Text sent, lead created, note logged | ✅ |
-| Text reply (live) | "Kitchen drain is backing up, 77 Alder Ct, Thursday morning works" | Lead email with job, address and time | Lead email with all three (screenshot 2) | ✅ |
-| Burst-pipe voicemail (live) | Voicemail transcript | On-call plumber texted, caller texted, note added | All three (screenshot 1) | ✅ |
-| Text can't be delivered (live) | A number Twilio refuses | Dispatcher gets a "please call" email | Email arrived (screenshot 3) | ✅ |
-| Three events 20 seconds apart (live) | Call, reply and voicemail from one number | One HubSpot contact with three notes | One contact, three notes (screenshot 4) | ✅ |
+| Text reply (live) | "Kitchen drain is backing up, 77 Alder Ct, Thursday morning works" | Lead email with job, address and time | Lead email with all three (screenshot 1) | ✅ |
+| Burst-pipe voicemail (live) | Voicemail transcript | On-call plumber texted, caller texted, note added | All three (screenshots 3 and 4) | ✅ |
+| Text can't be delivered (live) | A number Twilio refuses | Dispatcher gets a "please call" email | Email arrived (screenshot 5) | ✅ |
+| Three events 20 seconds apart (live) | Call, reply and voicemail from one number | One HubSpot contact with three notes | One contact, three notes (screenshot 2) | ✅ |
 | Error alert (live) | A forced failure | Owner gets an email and a text | Both arrived | ✅ |
 | Demo day in n8n | 25 demo events, no accounts | Repeat caller, STOP, robocaller, gas smell and after-hours burst pipe handled | Same 25 actions as the test suite | ✅ |
 | Webhook login | Request without the password | Rejected | Rejected | ✅ |
@@ -76,23 +76,27 @@ Not yet tested: a real call ringing through a paid Twilio number, and Twilio's o
 
 ## Screenshots
 
-From a live run. The caller is a fictional 555 number, so Twilio refused the texts to it, which shows the fallback.
+From a live run on December 9, 2026. The caller is a fictional 555 number, so Twilio refused the texts to it, which shows the fallback.
 
-The burst-pipe voicemail run, every step green:
+The lead email the dispatcher got when the caller texted back. Claude pulled out the job, address and preferred time, and the on-call plumber was texted:
 
-![n8n canvas after the voicemail run](screenshots/1-canvas.png)
+![Lead email to the dispatcher](screenshots/1-lead-email.png)
 
-The lead email the dispatcher got when the caller texted back:
+The caller's HubSpot contact: one lead with three notes, each recording what Twilio did with the text:
 
-![Lead email to the dispatcher](screenshots/2-lead-email.png)
+![HubSpot contact with three notes](screenshots/2-hubspot-contact.png)
+
+The workflow in n8n, part 1: calls, voicemails and texts come in and Claude reads them:
+
+![n8n canvas, incoming side](screenshots/3-canvas-incoming.png)
+
+Part 2: texts go out, failures become emails, and HubSpot is updated:
+
+![n8n canvas, outgoing side](screenshots/4-canvas-outgoing.png)
 
 A text Twilio couldn't deliver became an email asking the dispatcher to call:
 
-![Failed text fallback email](screenshots/3-text-failed-email.png)
-
-The caller's HubSpot contact: one lead with three notes.
-
-![HubSpot contact with three notes](screenshots/4-hubspot-contact.png)
+![Failed text fallback email](screenshots/5-text-failed-email.png)
 
 ## Running costs (estimates)
 

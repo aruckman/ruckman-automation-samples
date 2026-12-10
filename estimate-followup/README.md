@@ -37,9 +37,11 @@ From the demo day, 15 estimates:
 mentions a price, a discount, a deadline, a date or a number that isn't on the estimate is replaced by
 the shop's plain template. The daily email counts these and shows why.
 
-![The owner's daily email](screenshots/2-owner-summary.png)
+From the live QuickBooks sandbox run (December 9, 2026): $51,940.00 open across 8 estimates, 4 drafts, 1 likely lost and every skip with its reason.
 
-![A day-14 follow-up in Gmail Drafts: it names the job and leaves prices and deadlines out](screenshots/3-gmail-draft.png)
+![The owner's daily email](screenshots/1-owner-summary.png)
+
+![A day-14 follow-up in Gmail Drafts: it names the job and leaves prices and deadlines out](screenshots/2-gmail-draft.png)
 
 ## How it's built
 
@@ -60,7 +62,7 @@ flowchart LR
     X[Any failure] -.-> Y[Error alert workflow<br>emails the owner]
 ```
 
-![The workflow in n8n after a demo run](screenshots/1-canvas.png)
+![The workflow in n8n after the live run, every step green](screenshots/4-canvas.png)
 
 ## When something goes wrong
 
@@ -71,19 +73,15 @@ flowchart LR
 - **The sheet can't be updated:** the email lists the rows to add, so the next run can't make a duplicate.
 - **Anything else fails:** steps retry first, then the error alert workflow emails the owner a link to the failed run.
 
-![The failure alert from a scheduled run](screenshots/4-failure-alert.png)
+![The failure alert from a scheduled run](screenshots/5-failure-alert.png)
 
 ## From the live sandbox run
 
-![The open estimates in the QuickBooks sandbox: 8 pending, 1 accepted, plus Intuit's own sample estimates](screenshots/8-quickbooks-estimates.png)
+![The same day, run again: 0 new drafts, and each skip shows the date of the next step](screenshots/3-rerun-summary.png)
 
 ![A day-3 follow-up: warmer than day 14, greets by first name, no prices](screenshots/7-day3-draft.png)
 
-![The follow-up log in Google Sheets: one row per draft, so a rerun never drafts it again](screenshots/5-followup-log.png)
-
-![A rerun's summary: one new draft, and every skip with its reason and next date](screenshots/6-rerun-summary.png)
-
-![The live runs in n8n, all green](screenshots/9-live-runs.png)
+![The live runs in n8n: the run, the rerun and the alert](screenshots/6-live-runs.png)
 
 ## Acceptance tests
 
@@ -100,8 +98,8 @@ flowchart LR
 | Gmail fails one draft | One draft errors | Listed at the top, not logged | Listed, not logged | ✅ |
 | Sheet refuses the log | The log write errors | "Action needed" email with rows to add | Same | ✅ |
 | QuickBooks returns nothing | 0 estimates | Connection warning | Warning | ✅ |
-| Live QuickBooks sandbox run (n8n 2.35.7) | 9 sandbox estimates, real Gmail, Sheets and Claude | Drafts for the 5 that are due, log rows, summary | 5 drafts, all written by Claude (0 template swaps), $51,940.00 open, 1 likely lost | ✅ |
-| Live rerun | The same day, log in place | 0 new drafts | 0, each skip with the date it was drafted | ✅ |
+| Live QuickBooks sandbox run (n8n 2.35.7) | 9 sandbox estimates, real Gmail, Sheets and Claude (December 9, 2026) | Drafts for the 4 that are due, log rows, summary | 4 drafts, all written by Claude (0 template swaps), $51,940.00 open across 8, 1 likely lost | ✅ |
+| Live rerun | The same day, log in place | 0 new drafts | 0, each skip with the date of the next step | ✅ |
 | Live failure alert | Scheduled run, sheet that doesn't exist | Alert email naming the failed step, with a link | "Estimate follow-up failed at Read do-not-contact list" | ✅ |
 
 ## Running costs (estimates)
@@ -117,6 +115,6 @@ flowchart LR
 
 - `estimate-followup.skeleton.json`: the workflow's node flow, with the follow-up rules, skip rules, AI prompt and checks replaced by stubs marked `STUB`.
 - `estimate-error-alert.skeleton.json`: the error alert workflow.
-- `screenshots/`: the workflow after a demo run and the owner's daily email, with demo data.
+- `screenshots/`: the owner's daily email, drafts, the workflow and the failure alert from the live sandbox run, with demo data.
 
 The full workflow, its tests and setup are shared with clients.

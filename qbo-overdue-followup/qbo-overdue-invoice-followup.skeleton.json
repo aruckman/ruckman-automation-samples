@@ -53,6 +53,33 @@
       "waitBetweenTries": 5000
     },
     {
+      "parameters": {
+        "resource": "customer",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 1000,
+        "filters": {
+          "query": "STUB"
+        }
+      },
+      "id": "9e270fa1-4a1c-4ab5-8042-89b96548b969",
+      "name": "Get sub-customers",
+      "type": "n8n-nodes-base.quickbooks",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "quickBooksOAuth2Api": {
+          "name": "QuickBooks sandbox"
+        }
+      },
+      "notes": "Jobs and properties under a parent customer, so the summary can show \"Parent: 55 Twin Lane\". Runs once."
+    },
+    {
       "parameters": {},
       "id": "a0b8442f-1382-442a-94ff-6f844073fb7e",
       "name": "Test with demo data",
@@ -85,7 +112,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        480,
+        720,
         100
       ]
     },
@@ -98,7 +125,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
+        960,
         100
       ]
     },
@@ -127,7 +154,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        960,
+        1200,
         0
       ],
       "credentials": {
@@ -149,7 +176,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1200,
+        1440,
         0
       ]
     },
@@ -183,7 +210,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1440,
+        1680,
         0
       ]
     },
@@ -202,7 +229,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1680,
+        1920,
         -80
       ],
       "credentials": {
@@ -223,7 +250,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
+        960,
         300
       ]
     },
@@ -242,7 +269,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        960,
+        1200,
         300
       ],
       "credentials": {
@@ -257,8 +284,8 @@
     {
       "parameters": {
         "width": 620,
-        "height": 260,
-        "content": "## QuickBooks overdue invoice follow-up\nRuckman Automation sample for an HVAC company (Ridgeline Heating & Air, fictional). Weekly: pull open invoices from QuickBooks Online, find the overdue ones, group by customer, have Claude draft a reminder for each, save drafts in Gmail for a person to review, and email the owner a summary.\n\n**Demo:** click *Test workflow* on 'Test with demo data' (no QuickBooks needed).\n**Live:** connect the credentials, then test from 'Every Monday 7am'.\n\nNothing is sent to customers automatically. The owner gets the summary every week, even when nothing is overdue, and a warning if QuickBooks returns no open invoices. Failures email the owner through the *QuickBooks follow-up: error alert* workflow."
+        "height": 420,
+        "content": "## QuickBooks overdue invoice follow-up\nRuckman Automation sample for an HVAC company (Ridgeline Heating & Air, fictional). Weekly: pull open invoices from QuickBooks Online, find the overdue ones, group by customer, have Claude draft a reminder for each, save drafts in Gmail for a person to review, and email the owner a summary.\n\n**Demo:** click *Execute workflow* on 'Test with demo data' (no QuickBooks needed).\n**Live:** connect the credentials, then test from 'Every Monday 7am'.\n\nNothing is sent to customers automatically. The owner gets the summary every week, even when nothing is overdue, and a warning if QuickBooks returns no open invoices. Failures email the owner through the *QuickBooks follow-up: error alert* workflow."
       },
       "id": "f0c78726-fb52-4566-b3ef-dfe379600676",
       "name": "Note",
@@ -266,7 +293,7 @@
       "typeVersion": 1,
       "position": [
         -40,
-        -260
+        -420
       ]
     },
     {
@@ -281,7 +308,7 @@
       "typeVersion": 1,
       "position": [
         -40,
-        -500
+        -660
       ],
       "id": "public-skeleton-note"
     }
@@ -302,7 +329,7 @@
       "main": [
         [
           {
-            "node": "Find overdue invoices",
+            "node": "Get sub-customers",
             "type": "main",
             "index": 0
           }
@@ -396,6 +423,17 @@
         [
           {
             "node": "Email summary to owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get sub-customers": {
+      "main": [
+        [
+          {
+            "node": "Find overdue invoices",
             "type": "main",
             "index": 0
           }
