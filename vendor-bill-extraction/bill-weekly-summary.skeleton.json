@@ -1,0 +1,328 @@
+{
+  "name": "Vendor bills: weekly summary (Ruckman Automation sample) (public skeleton)",
+  "nodes": [
+    {
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -40,
+        -320
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 220,
+        "content": "## Vendor bills: weekly summary\nEvery Monday at 7am the bookkeeper gets one email from the **Bill log** tab: bills entered last week and their total, bills rejected with the reason, and everything still open. It goes out also when the week was quiet, and an empty log is a warning.\n\n**Demo:** *Execute workflow* on *Test with demo data*, then open *Weekly summary*. Uses the same *Settings* as the main workflow: copy yours in."
+      },
+      "id": "da15f72e-270d-deab-3da7-cd338ca654f5",
+      "typeVersion": 1
+    },
+    {
+      "name": "Every Monday 7am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "d7742c60-c24b-7cf2-8d87-8800c0ed4835"
+    },
+    {
+      "name": "Test with demo data",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {},
+      "id": "f6ff4295-2e20-69e8-0135-69b403580f92",
+      "typeVersion": 1
+    },
+    {
+      "name": "Demo bill log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Demo only: the Bill log after the demo week (Monday, November 30 to Sunday, December 6), as the\n// weekly summary reads it on Monday, December 7. Friday's rows are the demo run's outcomes. One\n// older item is resolved, one is still open.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "14a0b4d6-648e-f080-4915-b40e0151df6f"
+    },
+    {
+      "name": "Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Everything a shop changes lives here. The rest of the workflow reads these settings.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "f4970395-4254-7aaa-a156-e86c0fa7b29d"
+    },
+    {
+      "name": "Demo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4e36ccc5-af24-629a-afb1-e7f05e46811c",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ddf8a7d0-2f84-dccd-2df3-33db58ee5656"
+    },
+    {
+      "name": "Read bill log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        -100
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Bill log",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "6a6d914f-603f-a434-a8b9-103fef155183"
+    },
+    {
+      "name": "Weekly summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// The bookkeeper's Monday email from the Bill log: bills entered in the last 7 days and their\n// total, bills rejected (with the reason), and everything still open, whatever its date: waiting\n// for review, needs manual entry, a create or an attachment that failed. A row is closed by typing\n// anything in its \"Resolved\" column. The email goes out every week, also when it's all zeros, and\n// an empty log is a warning, not a quiet week.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "9c025b55-53eb-5cca-08ab-77d3e8bcdd07"
+    },
+    {
+      "name": "Send it?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4668a118-b24c-ebab-66b8-1b1a9ff31b8a",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "297bf665-aa2a-1d9a-ad0b-b9722bb7e234"
+    },
+    {
+      "name": "Email the bookkeeper",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        -80
+      ],
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "id": "b5df0828-66b9-496e-1ebf-39d81fc11e81"
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "Every Monday 7am": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test with demo data": {
+      "main": [
+        [
+          {
+            "node": "Demo bill log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo bill log": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Demo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo?": {
+      "main": [
+        [
+          {
+            "node": "Weekly summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read bill log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read bill log": {
+      "main": [
+        [
+          {
+            "node": "Weekly summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly summary": {
+      "main": [
+        [
+          {
+            "node": "Send it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send it?": {
+      "main": [
+        [
+          {
+            "node": "Email the bookkeeper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

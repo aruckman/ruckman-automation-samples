@@ -1,0 +1,89 @@
+{
+  "name": "Vendor bills: error alert (public skeleton)",
+  "nodes": [
+    {
+      "name": "When a bill workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "id": "ab11c826-6072-47c7-2e2d-47df62919b8f",
+      "typeVersion": 1
+    },
+    {
+      "name": "Email the owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "sendTo": "STUB: the owner's email",
+        "subject": "={{ $json.workflow.name.split(' (')[0] + ' failed' + ($json.execution.lastNodeExecuted ? ' at ' + $json.execution.lastNodeExecuted : '') }}",
+        "emailType": "html",
+        "message": "={{ '<p><b>' + $json.workflow.name + '</b> failed' + ($json.execution.lastNodeExecuted ? ' at <b>' + $json.execution.lastNodeExecuted + '</b>' : '') + '.</p><p>Error: ' + ($json.execution.error?.message || 'unknown') + '</p><p><a href=\"' + ($json.execution.url || '') + '\">Open the failed run in n8n</a></p><p>Nothing was created in QuickBooks after the failed step. Check the Bill log: a bill that shows \"In review\" with no later row needs a look. Bills still in the \"Bills to enter\" label are picked up again only if they arrive again, so enter any missed ones by hand.</p>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "id": "1763c547-eac4-1c68-033f-02593788331a"
+    },
+    {
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -40,
+        -200
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 170,
+        "content": "## Vendor bills: error alert\nEmails the owner when the bill workflow or the weekly summary fails.\n\nIn both workflows, open **Settings > Error workflow** and pick this one. Change the address in *Email the owner*, then click **Publish** (n8n only runs error workflows that are published)."
+      },
+      "id": "6849ab44-eb61-7748-2128-36c911b667e4",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -440
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "When a bill workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

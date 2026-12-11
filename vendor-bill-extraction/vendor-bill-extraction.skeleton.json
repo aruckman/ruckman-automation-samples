@@ -1,0 +1,2439 @@
+{
+  "name": "Vendor bill extraction (Ruckman Automation sample) (public skeleton)",
+  "nodes": [
+    {
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -40,
+        -760
+      ],
+      "parameters": {
+        "width": 760,
+        "height": 300,
+        "content": "## Vendor bill extraction\nRuckman Automation sample for an HVAC company (Ridgeline Heating & Air, fictional).\n\nA supplier bill lands in the Gmail label **Bills to enter**. Claude reads each PDF or image into fixed fields. The workflow checks the math, looks for a duplicate in QuickBooks, matches the vendor (never creates one) and picks the expense account from the **Vendor accounts** tab. The bookkeeper gets one review email per bill and answers **Approve** or **Reject** with a reason. Only an approved bill without blocking flags is created in QuickBooks, with the original file attached. Every step is logged in the **Bill log** tab.\n\n**Demo:** click *Execute workflow* on *Test with demo data* (no accounts needed), then open *Demo report*.\n**Live:** fill in *Settings*, connect the credentials, set the two Gmail labels, then publish."
+      },
+      "id": "53d225a1-d08a-93a4-2dee-0352fc89c431",
+      "typeVersion": 1
+    },
+    {
+      "name": "Note: one run per bill",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -40,
+        -440
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 110,
+        "content": "**One run per bill.** The inbox step hands each attachment to this same workflow, one run each, so every bill waits for its own answer. One email with three PDFs makes three reviews."
+      },
+      "id": "b0cc50f9-ed7d-c045-5197-e312216d4eeb",
+      "typeVersion": 1
+    },
+    {
+      "name": "Note: settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        380,
+        180
+      ],
+      "parameters": {
+        "width": 380,
+        "height": 100,
+        "content": "Edit **Settings** first: emails, the model, the Google Sheet id, the QuickBooks company id and the tolerance."
+      },
+      "id": "79780e46-563f-9b10-da99-8af51ed436ce",
+      "typeVersion": 1
+    },
+    {
+      "name": "Note: a person approves",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        5460,
+        -460
+      ],
+      "parameters": {
+        "width": 600,
+        "height": 150,
+        "content": "**A person approves every bill.** QuickBooks has no draft bills, so nothing is created until the bookkeeper answers. Any blocking flag (duplicate, math, unknown vendor, no account, no invoice number, credit memo, unreadable) means the bill can't be created, whatever the answer. No answer in 7 days: manual entry."
+      },
+      "id": "b715c7b9-36af-e613-c211-886882c4fee1",
+      "typeVersion": 1
+    },
+    {
+      "name": "Note: create once",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        8120,
+        -620
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 170,
+        "content": "**Created once, never retried.** Right after approval the duplicate check runs again and the Bill log is read, so a copy entered while it waited, or a second click on the approval link, creates nothing. *Create bill* has no retry: a lost answer could otherwise make a duplicate. If the file upload fails, the bill is kept, logged \"Entered, attachment failed\" and the owner is alerted."
+      },
+      "id": "2b235677-3d28-4298-5605-54f21da7bccd",
+      "typeVersion": 1
+    },
+    {
+      "name": "Note: never silent",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        10100,
+        -260
+      ],
+      "parameters": {
+        "width": 600,
+        "height": 150,
+        "content": "**Never a silent run.** Each bill ends in the Bill log. A failed create, upload or label emails the owner. Any other failure (an expired sign-in, QuickBooks down) runs the *Vendor bills: error alert* workflow. Claude down: one more try, then the bill goes to the bookkeeper flagged for manual entry."
+      },
+      "id": "d065978d-64d5-23ac-f809-f0ead4c3279f",
+      "typeVersion": 1
+    },
+    {
+      "name": "New email in Bills to enter",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -260
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 5,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "labelIds": [
+            "PICK-THE-BILLS-TO-ENTER-LABEL"
+          ]
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "id": "1e2db434-0639-b751-4cee-08339ec21941"
+    },
+    {
+      "name": "Split attachments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        -260
+      ],
+      "parameters": {
+        "jsCode": "// One item per bill: each PDF or image attached to a new email in \"Bills to enter\" becomes its own\n// review. An email with no PDF or image still becomes one item, so the bookkeeper hears about it\n// instead of it sitting unread in the label.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "da44125d-b50a-04f4-0138-026b22f481c8"
+    },
+    {
+      "name": "Review each bill",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        -260
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $workflow.id }}",
+          "mode": "id"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "7f5b438b-f776-8415-1dac-7d2c6545638c"
+    },
+    {
+      "name": "Each bill",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "cbe590ee-cf27-b54c-df7d-18baf6c6a87f"
+    },
+    {
+      "name": "Test with demo data",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {},
+      "id": "81ea88d0-fce2-1198-d437-4145d4ee5a44",
+      "typeVersion": 1
+    },
+    {
+      "name": "Demo data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Demo data for Ridgeline Heating & Air (fictional): nine supplier bills that came into the\n// \"Bills to enter\" inbox, the QuickBooks vendors, expense accounts and bills they're checked\n// against, the Google Sheet tabs, the bookkeeper's answers and saved Claude replies, so the demo\n// needs no accounts. The files are in fixtures/docs/. Bill 01 was entered on Monday; bill 05 is\n// the supplier sending it again. \"Today\" is Friday, December 4, 2026.\n// RECORDED-START (written by fixtures/sync_recorded.js: don't edit by hand)\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "bf5d2a08-775a-ec47-c906-4b886f4cdf53"
+    },
+    {
+      "name": "Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Everything a shop changes lives here. The rest of the workflow reads these settings.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "e103b27e-81e6-c945-effe-c1815f2a64d9"
+    },
+    {
+      "name": "Demo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4e36ccc5-af24-629a-afb1-e7f05e46811c",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "79a734c2-738d-cdf1-0e42-8aaff3f690a6"
+    },
+    {
+      "name": "Read bill log at pickup",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        -320
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Bill log",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "89c57a5d-7dc5-0d10-fd2d-5dd19d473dc5"
+    },
+    {
+      "name": "Skip bills already logged",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -320
+      ],
+      "parameters": {
+        "jsCode": "// A bill already in the Bill log is not reviewed again. Publishing a new version of this workflow\n// makes the Gmail trigger read the label from the start, so emails it already handed over come in\n// a second time; their first run logged them and sent the review email. To review a bill again on\n// purpose, delete its rows from the Bill log. The demo has no log at this point and passes through.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "4b22daf8-2a28-76ae-57a3-fd84a8c8f206"
+    },
+    {
+      "name": "Read vendor accounts",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        -140
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Vendor accounts",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "0d9485f4-b2db-0b92-3051-77361a325b31"
+    },
+    {
+      "name": "Get QuickBooks vendors",
+      "type": "n8n-nodes-base.quickbooks",
+      "position": [
+        1100,
+        -140
+      ],
+      "parameters": {
+        "resource": "vendor",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 1000
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "20a6b93e-3724-feda-627f-42ad219bc327",
+      "typeVersion": 1
+    },
+    {
+      "name": "Get expense accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -140
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Settings').first().json.settings.qbo.baseUrl }}/v3/company/{{ $('Settings').first().json.settings.qbo.realmId }}/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "STUB"
+            },
+            {
+              "name": "minorversion",
+              "value": "STUB"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "2e0ff281-8a36-29d1-7ac9-8bf888a96a90"
+    },
+    {
+      "name": "Gather",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Put what the checks need next to each bill: the QuickBooks vendors and expense accounts, and the\n// \"Vendor accounts\" tab of the Google Sheet. The demo reads the same lists from its demo data.\n// A QuickBooks search or an empty sheet can return one item with no data, so every list drops\n// rows without the fields it needs.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "53a17c14-e43b-2834-7a45-a8e62ffa3331"
+    },
+    {
+      "name": "Build Claude request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Build one Claude request per bill: the PDF (or the image of a scan) plus the instructions, with\n// the reply held to the JSON schema below. The schema travels with the item, so \"Check reply\"\n// validates against the same one. Claude copies what is printed; the checks after it do the math.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "d32b0832-ffc5-cec4-b1ec-59c867af507b"
+    },
+    {
+      "name": "Ask Claude?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "17c05950-e011-a370-4672-35c4025c1581",
+              "leftValue": "={{ $json.askAI }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dd90a011-ae9b-9d16-8273-e69a7d6e19ac"
+    },
+    {
+      "name": "Claude: read the bill",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "1183c7e1-b535-9813-1dc1-12c775381398"
+    },
+    {
+      "name": "Check reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Read Claude's reply and check it against the bill schema. A reply that's missing, cut off,\n// unreadable or doesn't match gets one more try (\"Second try?\"). After a second bad reply, the bill\n// still goes to the bookkeeper, flagged for manual entry, so no bill is ever dropped.\n// The same code runs in \"Check reply\" and \"Check second reply\".\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "06e51e70-a86e-7251-e63f-0fa3667da772"
+    },
+    {
+      "name": "Second try?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "119401b6-c2a9-c7d8-141b-d7816c044508",
+              "leftValue": "={{ $json.needsRetry }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8c69aba2-e3e9-10ab-07ed-b7151a68ded8"
+    },
+    {
+      "name": "Ask Claude again?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2860,
+        -180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e39756f6-c806-357f-e8e8-eb0f66e13306",
+              "leftValue": "={{ $json.askAI }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "56afdb59-5874-c4a7-c0a2-08b321720677"
+    },
+    {
+      "name": "Claude: second try",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        -280
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "d48a17ed-bc72-4e5f-7d58-aead3d95789e"
+    },
+    {
+      "name": "Check second reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        -180
+      ],
+      "parameters": {
+        "jsCode": "// Read Claude's reply and check it against the bill schema. A reply that's missing, cut off,\n// unreadable or doesn't match gets one more try (\"Second try?\"). After a second bad reply, the bill\n// still goes to the bookkeeper, flagged for manual entry, so no bill is ever dropped.\n// The same code runs in \"Check reply\" and \"Check second reply\".\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "de92c690-c3f4-f861-81d1-27b82ba85da7"
+    },
+    {
+      "name": "Merge replies",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3520,
+        0
+      ],
+      "parameters": {},
+      "id": "a55fbc41-016f-70c5-e349-4ca60031f235"
+    },
+    {
+      "name": "Check math",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Check the bill's own math, in cents so rounding can't hide a mistake: the lines add up to the\n// subtotal, and subtotal plus tax equals the total, each within the tolerance (one cent). Also\n// flags a credit memo, which QuickBooks keeps as a vendor credit, not a bill, and lines whose\n// quantity times price doesn't match their amount.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "2930e0c9-59bc-733b-85ef-327c521d8527"
+    },
+    {
+      "name": "Match vendor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Match the vendor on the bill to a vendor that already exists in QuickBooks. Never creates one:\n// a new supplier is a person's decision. A name matches when it's the same as the QuickBooks\n// display name, company name, or an \"Also known as\" name on the Vendor accounts tab, ignoring\n// case, punctuation, \"&\" vs \"and\" and endings like Inc. or LLC. Anything else is flagged, with\n// the closest QuickBooks name as a hint only.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "f754d1c9-cee1-7167-a068-bd5d7cc07ef3"
+    },
+    {
+      "name": "Map account",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4180,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Pick the expense account from the \"Vendor accounts\" tab: one default account per vendor, set by\n// the bookkeeper. A vendor that isn't on the tab, or an account name QuickBooks doesn't have, is\n// flagged instead of guessed.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "eb4545cf-b7db-5689-15cd-4b67571a4677"
+    },
+    {
+      "name": "Build lookup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// The QuickBooks search for bills with the same invoice numbers, for the duplicate check. Runs\n// before the review email and again right after approval (\"Build lookup again\"), because a copy\n// can be entered while a bill waits for review. Quotes in an invoice number are escaped, so the\n// number can't change the search.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "67f47cd6-21d6-8e10-2e03-c78bf97c2851"
+    },
+    {
+      "name": "Look up QuickBooks?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4620,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b9a9a693-75be-4194-9cf8-67751d4c33f1",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dba68e13-0727-ee93-8402-e04d0e150ae2"
+    },
+    {
+      "name": "Find existing bills",
+      "type": "n8n-nodes-base.quickbooks",
+      "position": [
+        4840,
+        -120
+      ],
+      "parameters": {
+        "resource": "bill",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 100,
+        "filters": {
+          "query": "STUB"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "9101af16-193d-63a5-f053-96d807637340",
+      "typeVersion": 1
+    },
+    {
+      "name": "Check duplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5060,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Duplicate check: a bill with the same vendor and invoice number already in QuickBooks. A bill\n// without an invoice number can't be checked, so it's flagged too. QuickBooks was searched by\n// invoice number only; the vendor is compared here, so two suppliers who both use \"1001\" don't\n// block each other.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "73a91ce4-bb38-0ac0-3399-b1bcc9e2eee4"
+    },
+    {
+      "name": "Build review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// The bookkeeper's review email for one bill: every flag first, then the fields Claude read, the\n// lines and the totals, and what Approve will do. A bill with a blocking flag can't be created by\n// the workflow, and the email says so plainly. Nothing reaches QuickBooks until a person answers.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "0cff9205-c0ed-536d-e4db-e8f8c403c077"
+    },
+    {
+      "name": "Live run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5500,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "41c11191-4726-949e-86fb-03f2b3fc962b",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3df58b28-981e-9b91-9d45-3e7f77dc8cbd"
+    },
+    {
+      "name": "Log row: in review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5720,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "// One \"Bill log\" row: when the review email goes out (\"In review\") and when the bill's outcome is\n// known. The weekly summary reads these rows, and the guard before a bill is created reads them\n// to ignore a second approval of the same bill. Used by \"Log row: in review\" and \"Log row: outcome\".\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "e41693d7-7d7b-0289-7d86-b52fdb308d8b"
+    },
+    {
+      "name": "Add to bill log: in review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5940,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/' + $('Settings').first().json.settings.sheetId + '/values/' + encodeURIComponent(\"'Bill log'!A1\") + ':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "1193c4b9-fe34-7052-ab81-bfe0bc93e5a1"
+    },
+    {
+      "name": "In-review row failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6050,
+        20
+      ],
+      "parameters": {
+        "jsCode": "// The \"In review\" row couldn't be written (Google Sheets down, an expired sign-in). The review email\n// still goes out. \"Read decision\" sees that this step ran, and the owner gets an alert with the\n// bill's outcome, so a bill never goes missing from the Bill log without anyone knowing.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "aa78784f-4836-53b6-28fa-3442ddd908b6"
+    },
+    {
+      "name": "Ask the bookkeeper",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        6160,
+        -120
+      ],
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Build review').first().json.review.to }}",
+        "subject": "={{ $('Build review').first().json.review.subject }}",
+        "message": "={{ $('Build review').first().json.review.html }}",
+        "responseType": "customForm",
+        "defineForm": "fields",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Reject"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reason",
+              "fieldType": "textarea",
+              "placeholder": "Optional for Approve. Helps the weekly summary for Reject."
+            }
+          ]
+        },
+        "options": {
+          "messageButtonLabel": "Review this bill",
+          "responseFormTitle": "={{ 'Bill: ' + ($('Build review').first().json.extraction?.vendor_name || 'unknown vendor') + ' ' + ($('Build review').first().json.extraction?.invoice_number || '') }}",
+          "responseFormDescription": "Approve creates the bill in QuickBooks (unless the email says it needs manual entry). Reject labels the email \"Needs manual entry\".",
+          "responseFormButtonLabel": "Send answer",
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": "={{ $('Settings').first().json.settings.reviewDays }}",
+              "resumeUnit": "days"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "id": "435b5a8d-092f-a9cb-1a5d-df10b1d6bbdd"
+    },
+    {
+      "name": "Demo decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5940,
+        140
+      ],
+      "parameters": {
+        "jsCode": "// Demo only: the bookkeeper's answers, instead of a review email. One item per click, so bill 10,\n// approved twice, comes through twice and the guard has to ignore the second click.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "f5e4236d-3faf-6d54-21dc-20f592dec538"
+    },
+    {
+      "name": "Read decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6380,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Read the bookkeeper's answer from the review form: Approve or Reject, and a reason. No answer\n// within the wait (reviewDays) sends the bill to manual entry, never into QuickBooks. Approve on a\n// bill with a blocking flag can't create it either: it goes to manual entry, with the flags as the\n// reason. Only an approved bill without blocking flags moves on to \"Approved?\".\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "b20d8e9b-a3f9-7067-039a-eeb1f2fb4723"
+    },
+    {
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6600,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8190bfed-b23f-dac0-83fe-55ada8a82b92",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "create",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "641480ad-1b67-3f67-dbd1-e6e5f2302d58"
+    },
+    {
+      "name": "Build lookup again",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6820,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "// The QuickBooks search for bills with the same invoice numbers, for the duplicate check. Runs\n// before the review email and again right after approval (\"Build lookup again\"), because a copy\n// can be entered while a bill waits for review. Quotes in an invoice number are escaped, so the\n// number can't change the search.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "53669a82-f8af-f63c-5b6e-1232b2e9ac94"
+    },
+    {
+      "name": "Recheck live?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        7040,
+        -120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e0afa8f5-92f7-555e-dfeb-bbb240f050fe",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "07e1b532-f789-aa74-411b-5340557a375a"
+    },
+    {
+      "name": "Check QuickBooks again",
+      "type": "n8n-nodes-base.quickbooks",
+      "position": [
+        7260,
+        -260
+      ],
+      "parameters": {
+        "resource": "bill",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 100,
+        "filters": {
+          "query": "STUB"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "a683f5ea-f36c-f9d9-7c67-ddf29081b589",
+      "typeVersion": 1
+    },
+    {
+      "name": "Read bill log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        7480,
+        -260
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Bill log",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "c539f46a-1b1d-2b85-2eb2-02c5ce9a747f"
+    },
+    {
+      "name": "Guard before create",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7700,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "// The last check before a bill is created, run right after approval. A bookkeeper may answer\n// hours later, and in that time the same bill can come in again or be entered by hand:\n//   1. The Bill log already shows this bill entered (or a create attempt): a second approval\n//      click, or the same email run twice, does nothing.\n//   2. The same bill was approved twice in this run: only the first counts.\n//   3. QuickBooks now has a bill with the same vendor and invoice number: not created.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "d98dbaac-2271-a75d-9fd8-9b41f9096941"
+    },
+    {
+      "name": "Create it?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        7920,
+        -120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f5d986c3-d949-d498-49b5-854bb656d93c",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "create",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "713668c6-7555-c09b-fd1f-4bd32f90b027"
+    },
+    {
+      "name": "Build bill",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8140,
+        -220
+      ],
+      "parameters": {
+        "jsCode": "// The QuickBooks bill for an approved bill: the matched vendor, the invoice number and dates, one\n// expense line per bill line on the vendor's default account, and the sales tax as its own line,\n// so the bill's total in QuickBooks is the total printed on the bill. A note records where it\n// came from and who approved it.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "1a2d4efc-61b0-f971-9325-a8d3c2c5f99c"
+    },
+    {
+      "name": "Live create?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        8360,
+        -220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d0bb6875-534b-5ca7-bc2f-d46576f30d26",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f76fa727-72ef-7e8c-1863-e3ccd7b8e49b"
+    },
+    {
+      "name": "Create bill in QuickBooks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        8580,
+        -340
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.settings.qbo.baseUrl }}/v3/company/{{ $('Settings').first().json.settings.qbo.realmId }}/bill?minorversion={{ $('Settings').first().json.settings.qbo.minorVersion }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": false,
+      "id": "a0eef5ef-5fa8-779f-9e89-836fce784a1b"
+    },
+    {
+      "name": "Read created bill",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8800,
+        -220
+      ],
+      "parameters": {
+        "jsCode": "// After \"Create bill in QuickBooks\": keep the new bill's id for the attachment and the log. Runs\n// in \"Read created bill\" (QuickBooks answered) and \"Create failed\" (its error output). The create\n// is never retried: if QuickBooks got the request but the answer was lost, a retry would enter the\n// bill twice. So a failure goes to the owner and the bookkeeper checks QuickBooks first.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "eb6d9655-0447-4069-afb4-22d755beac5c"
+    },
+    {
+      "name": "Create failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8800,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "// After \"Create bill in QuickBooks\": keep the new bill's id for the attachment and the log. Runs\n// in \"Read created bill\" (QuickBooks answered) and \"Create failed\" (its error output). The create\n// is never retried: if QuickBooks got the request but the answer was lost, a retry would enter the\n// bill twice. So a failure goes to the owner and the bookkeeper checks QuickBooks first.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "3a5c9c28-53ca-17ad-0a93-737f506f58f8"
+    },
+    {
+      "name": "Created?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        9020,
+        -220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bb8cb92b-3a2a-4e00-8962-29b8a9e66415",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "create",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "df377654-2110-b075-8494-56daf69793ff"
+    },
+    {
+      "name": "Build upload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9240,
+        -280
+      ],
+      "parameters": {
+        "jsCode": "// The attachment upload for a new bill: QuickBooks' /upload takes a multipart body with a JSON part\n// that links the file to the bill (file_metadata_01) and the file itself (file_content_01). The next\n// node sends both as n8n multipart fields, and each part's content type comes from its binary, so\n// the metadata goes out as application/json and the file with the type the bill was read as.\n// (A hand-built multipart body doesn't work: n8n rebuilds any multipart/form-data body as fields.)\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "123ecee8-8b06-e01f-9943-a1120be9f5e9"
+    },
+    {
+      "name": "Live attach?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        9460,
+        -280
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "42918f12-4829-f565-6749-dc069cd23024",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8895137d-fb56-4dd6-5115-6612b7d277d5"
+    },
+    {
+      "name": "Attach file to the bill",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        9680,
+        -400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.settings.qbo.baseUrl }}/v3/company/{{ $('Settings').first().json.settings.qbo.realmId }}/upload?minorversion={{ $('Settings').first().json.settings.qbo.minorVersion }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file_metadata_01",
+              "inputDataFieldName": "uploadMeta"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file_content_01",
+              "inputDataFieldName": "uploadFile"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "053335a7-88fa-07be-3219-78210ce414af"
+    },
+    {
+      "name": "Attach result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9900,
+        -280
+      ],
+      "parameters": {
+        "jsCode": "// After the upload: the bill is in QuickBooks either way. Runs in \"Attach result\" (QuickBooks\n// answered) and \"Attachment failed\" (the upload's error output, after its retries). A failed\n// upload keeps the bill, logs \"Entered, attachment failed\" and alerts the owner. The bill is never\n// created again to retry the attachment.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "d96931aa-eae5-17c5-9f75-41e531ecdb46"
+    },
+    {
+      "name": "Attachment failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9900,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "// After the upload: the bill is in QuickBooks either way. Runs in \"Attach result\" (QuickBooks\n// answered) and \"Attachment failed\" (the upload's error output, after its retries). A failed\n// upload keeps the bill, logs \"Entered, attachment failed\" and alerts the owner. The bill is never\n// created again to retry the attachment.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "a1d83834-9584-7925-62b5-1c46aa95ea64"
+    },
+    {
+      "name": "Collect outcomes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        10120,
+        120
+      ],
+      "parameters": {
+        "numberInputs": 6
+      },
+      "id": "0370d573-6eab-9dba-a9ca-937da03bb5af"
+    },
+    {
+      "name": "Outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10340,
+        120
+      ],
+      "parameters": {
+        "jsCode": "// Every bill ends here, whatever happened to it: what to log, whether the email gets the\n// \"Needs manual entry\" label, and whether the owner gets an alert. Entered bills and ignored\n// second clicks get no label. A failed create or attachment alerts the owner, and so does a bill\n// whose \"In review\" Bill log row couldn't be written.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "7514e460-632e-14a5-b996-776f75af639c"
+    },
+    {
+      "name": "Finish live?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        10560,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5cd4cba8-16d6-da7f-aa5a-82d174105eef",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9f1575ee-60ed-a964-6ea8-8bd3a3c698d4"
+    },
+    {
+      "name": "Log row: outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10780,
+        -20
+      ],
+      "parameters": {
+        "jsCode": "// One \"Bill log\" row: when the review email goes out (\"In review\") and when the bill's outcome is\n// known. The weekly summary reads these rows, and the guard before a bill is created reads them\n// to ignore a second approval of the same bill. Used by \"Log row: in review\" and \"Log row: outcome\".\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "f4694b78-032d-4441-0492-a65a1c7744ea"
+    },
+    {
+      "name": "Add to bill log",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        11000,
+        -20
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/' + $('Settings').first().json.settings.sheetId + '/values/' + encodeURIComponent(\"'Bill log'!A1\") + ':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "a174f8cd-f3ec-fc55-e37e-544d51676e7b"
+    },
+    {
+      "name": "Needs a label?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        10780,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f0437063-e5b1-bc6b-51c5-d540904649b0",
+              "leftValue": "={{ $json.needsLabel }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a65197d8-a2dd-1791-515d-2e0d7e05e9aa"
+    },
+    {
+      "name": "Label: Needs manual entry",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        11000,
+        160
+      ],
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.bill.messageId }}",
+        "labelIds": [
+          "PICK-THE-NEEDS-MANUAL-ENTRY-LABEL"
+        ]
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "a51b771a-1c69-6949-5ba1-ccac4244d34c"
+    },
+    {
+      "name": "Label failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        11220,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// Gmail couldn't add the \"Needs manual entry\" label, even after retries. The bill is still in the\n// Bill log, but the email isn't labeled, so the owner gets an alert naming it.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "8c3d1835-2335-e93e-f255-17f1491361f4"
+    },
+    {
+      "name": "Alert the owner?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        10780,
+        340
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bcc467fe-a5a4-d68e-d85f-2c657c9514ad",
+              "leftValue": "={{ $json.alert }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "533ac008-1c0a-8b74-c200-51d75bafe596"
+    },
+    {
+      "name": "Email the owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        11440,
+        340
+      ],
+      "parameters": {
+        "sendTo": "={{ $json.alertEmail.to }}",
+        "subject": "={{ $json.alertEmail.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.alertEmail.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "id": "70312787-62ad-d03a-7541-fdb64965b85b"
+    },
+    {
+      "name": "Demo report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10780,
+        520
+      ],
+      "parameters": {
+        "jsCode": "// Demo only: one row per bill (and per approval click) with what was read, the flags, the\n// bookkeeper's answer and what happened, instead of emails, QuickBooks and the sheet.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "fe5aaa1c-4539-5b7d-0f08-850cf874eb15"
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -1000
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "New email in Bills to enter": {
+      "main": [
+        [
+          {
+            "node": "Split attachments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split attachments": {
+      "main": [
+        [
+          {
+            "node": "Review each bill",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each bill": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test with demo data": {
+      "main": [
+        [
+          {
+            "node": "Demo data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo data": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Demo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo?": {
+      "main": [
+        [
+          {
+            "node": "Gather",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read bill log at pickup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read bill log at pickup": {
+      "main": [
+        [
+          {
+            "node": "Skip bills already logged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip bills already logged": {
+      "main": [
+        [
+          {
+            "node": "Read vendor accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read vendor accounts": {
+      "main": [
+        [
+          {
+            "node": "Get QuickBooks vendors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get QuickBooks vendors": {
+      "main": [
+        [
+          {
+            "node": "Get expense accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get expense accounts": {
+      "main": [
+        [
+          {
+            "node": "Gather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gather": {
+      "main": [
+        [
+          {
+            "node": "Build Claude request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Claude request": {
+      "main": [
+        [
+          {
+            "node": "Ask Claude?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Claude?": {
+      "main": [
+        [
+          {
+            "node": "Claude: read the bill",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: read the bill": {
+      "main": [
+        [
+          {
+            "node": "Check reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check reply": {
+      "main": [
+        [
+          {
+            "node": "Second try?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Second try?": {
+      "main": [
+        [
+          {
+            "node": "Ask Claude again?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Claude again?": {
+      "main": [
+        [
+          {
+            "node": "Claude: second try",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check second reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: second try": {
+      "main": [
+        [
+          {
+            "node": "Check second reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check second reply": {
+      "main": [
+        [
+          {
+            "node": "Merge replies",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge replies": {
+      "main": [
+        [
+          {
+            "node": "Check math",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check math": {
+      "main": [
+        [
+          {
+            "node": "Match vendor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match vendor": {
+      "main": [
+        [
+          {
+            "node": "Map account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map account": {
+      "main": [
+        [
+          {
+            "node": "Build lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build lookup": {
+      "main": [
+        [
+          {
+            "node": "Look up QuickBooks?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up QuickBooks?": {
+      "main": [
+        [
+          {
+            "node": "Find existing bills",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find existing bills": {
+      "main": [
+        [
+          {
+            "node": "Check duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check duplicate": {
+      "main": [
+        [
+          {
+            "node": "Build review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build review": {
+      "main": [
+        [
+          {
+            "node": "Live run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live run?": {
+      "main": [
+        [
+          {
+            "node": "Log row: in review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Demo decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log row: in review": {
+      "main": [
+        [
+          {
+            "node": "Add to bill log: in review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to bill log: in review": {
+      "main": [
+        [
+          {
+            "node": "Ask the bookkeeper",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "In-review row failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In-review row failed": {
+      "main": [
+        [
+          {
+            "node": "Ask the bookkeeper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask the bookkeeper": {
+      "main": [
+        [
+          {
+            "node": "Read decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo decision": {
+      "main": [
+        [
+          {
+            "node": "Read decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read decision": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Build lookup again",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build lookup again": {
+      "main": [
+        [
+          {
+            "node": "Recheck live?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck live?": {
+      "main": [
+        [
+          {
+            "node": "Check QuickBooks again",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guard before create",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check QuickBooks again": {
+      "main": [
+        [
+          {
+            "node": "Read bill log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read bill log": {
+      "main": [
+        [
+          {
+            "node": "Guard before create",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guard before create": {
+      "main": [
+        [
+          {
+            "node": "Create it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create it?": {
+      "main": [
+        [
+          {
+            "node": "Build bill",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect outcomes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Build bill": {
+      "main": [
+        [
+          {
+            "node": "Live create?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live create?": {
+      "main": [
+        [
+          {
+            "node": "Create bill in QuickBooks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read created bill",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create bill in QuickBooks": {
+      "main": [
+        [
+          {
+            "node": "Read created bill",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read created bill": {
+      "main": [
+        [
+          {
+            "node": "Created?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Created?": {
+      "main": [
+        [
+          {
+            "node": "Build upload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect outcomes",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Create failed": {
+      "main": [
+        [
+          {
+            "node": "Collect outcomes",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Build upload": {
+      "main": [
+        [
+          {
+            "node": "Live attach?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live attach?": {
+      "main": [
+        [
+          {
+            "node": "Attach file to the bill",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Attach result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach file to the bill": {
+      "main": [
+        [
+          {
+            "node": "Attach result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Attachment failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach result": {
+      "main": [
+        [
+          {
+            "node": "Collect outcomes",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Attachment failed": {
+      "main": [
+        [
+          {
+            "node": "Collect outcomes",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Collect outcomes": {
+      "main": [
+        [
+          {
+            "node": "Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outcome": {
+      "main": [
+        [
+          {
+            "node": "Finish live?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finish live?": {
+      "main": [
+        [
+          {
+            "node": "Log row: outcome",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Needs a label?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Alert the owner?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Demo report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log row: outcome": {
+      "main": [
+        [
+          {
+            "node": "Add to bill log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs a label?": {
+      "main": [
+        [
+          {
+            "node": "Label: Needs manual entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label: Needs manual entry": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Label failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label failed": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert the owner?": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": []
+}

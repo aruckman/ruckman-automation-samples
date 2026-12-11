@@ -1,0 +1,151 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document Ruckman sample generator
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 612 792 ] /Parent 7 0 R /Resources <<
+/ExtGState <<
+/gRLs0 <<
+/ca .35
+>>
+>> /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author (Brightwater Plumbing Supply \(fictional\)) /CreationDate (D:20000101000000+00'00') /Creator (Ruckman Automation fixture script) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (Ruckman Automation fixture script) 
+  /Subject (unspecified) /Title (Invoice BW-88240 \(sample\)) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 2718
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.85 .1 .1 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 175.552 770 Tm (SAMPLE DOCUMENT: FICTIONAL COMPANY, NOT A REAL INVOICE) Tj T* ET
+q
+.85 .85 .85 rg
+/gRLs0 gs
+BT /F2 90 Tf 108 TL ET
+.819152 .573576 -0.573576 .819152 306 396 cm
+BT 1 0 0 1 -187.515 0 Tm (SAMPLE) Tj T* ET
+Q
+.05 .45 .5 rg
+n 40 692 8 60 re f*
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 56 734 Tm (Brightwater Plumbing Supply) Tj T* ET
+.2 .2 .2 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 56 718 Tm (77 Harbor Freight Lane) Tj T* ET
+BT 1 0 0 1 56 707 Tm (Sample City, CA 90020) Tj T* ET
+BT 1 0 0 1 56 696 Tm (\(555\) 020-7700) Tj T* ET
+BT /F2 20 Tf 24 TL ET
+.05 .45 .5 rg
+BT 1 0 0 1 489.76 734 Tm (INVOICE) Tj T* ET
+.1 .1 .1 rg
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 445.982 716 Tm (Invoice #) Tj T* ET
+BT 1 0 0 1 529.484 716 Tm (BW-88240) Tj T* ET
+BT 1 0 0 1 462.992 704 Tm (Date) Tj T* ET
+BT 1 0 0 1 523.472 704 Tm (Dec 3, 2026) Tj T* ET
+BT 1 0 0 1 445.478 692 Tm (Due date) Tj T* ET
+BT 1 0 0 1 524.966 692 Tm (Jan 2, 2027) Tj T* ET
+BT 1 0 0 1 456.503 680 Tm (Terms) Tj T* ET
+BT 1 0 0 1 545.486 680 Tm (Net 30) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 56 642 Tm (BILL TO) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 56 630 Tm (Ridgeline Heating & Air) Tj T* ET
+BT 1 0 0 1 56 619 Tm (Accounts Payable) Tj T* ET
+BT 1 0 0 1 56 608 Tm (1840 Foothill Road) Tj T* ET
+BT 1 0 0 1 56 597 Tm (Sample City, CA 90000) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 531.08 30 Tm (Page 1 of 1) Tj T* ET
+BT 1 0 0 1 40 30 Tm (Questions about this invoice? Call \(555\) 020-7700.) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+.93 .93 .93 rg
+n 40 558 532 16 re f*
+.1 .1 .1 rg
+BT 1 0 0 1 46 562 Tm (Description) Tj T* ET
+BT 1 0 0 1 384.997 562 Tm (Qty) Tj T* ET
+BT 1 0 0 1 448.492 562 Tm (Unit price) Tj T* ET
+BT 1 0 0 1 532.007 562 Tm (Amount) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 46 544 Tm (Tankless water heater descaling kit) Tj T* ET
+BT 1 0 0 1 394.996 544 Tm (3) Tj T* ET
+BT 1 0 0 1 467.482 544 Tm (42.50) Tj T* ET
+BT 1 0 0 1 538.478 544 Tm (127.50) Tj T* ET
+BT 1 0 0 1 46 526 Tm (Pressure-reducing valve, 3/4 in.) Tj T* ET
+BT 1 0 0 1 394.996 526 Tm (2) Tj T* ET
+BT 1 0 0 1 467.482 526 Tm (68.75) Tj T* ET
+BT 1 0 0 1 538.478 526 Tm (137.50) Tj T* ET
+BT 1 0 0 1 46 508 Tm (Hose bib, frost-free, 10 in.) Tj T* ET
+BT 1 0 0 1 394.996 508 Tm (4) Tj T* ET
+BT 1 0 0 1 467.482 508 Tm (26.25) Tj T* ET
+BT 1 0 0 1 538.478 508 Tm (105.00) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 453.31 474 Tm (Subtotal) Tj T* ET
+BT 1 0 0 1 535.42 474 Tm (379.00) Tj T* ET
+BT 1 0 0 1 411.08 458 Tm (Sales tax \(8.25%\)) Tj T* ET
+BT 1 0 0 1 540.98 458 Tm (31.27) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 441.105 440 Tm (Total due) Tj T* ET
+BT 1 0 0 1 526.246 440 Tm ($410.27) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000073 00000 n 
+0000000114 00000 n 
+0000000221 00000 n 
+0000000333 00000 n 
+0000000564 00000 n 
+0000000632 00000 n 
+0000000963 00000 n 
+0000001022 00000 n 
+trailer
+<<
+/ID 
+[<54f0e18b4465c049c6232c2907daf9ae><54f0e18b4465c049c6232c2907daf9ae>]
+% ReportLab generated PDF document -- digest (Ruckman sample generator)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+3791
+%%EOF
