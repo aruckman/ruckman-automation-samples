@@ -1,0 +1,2919 @@
+{
+  "name": "Payment and deposit matching (Ruckman Automation sample) (public skeleton)",
+  "nodes": [
+    {
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -900
+      ],
+      "parameters": {
+        "width": 820,
+        "height": 380,
+        "content": "## Payment and deposit matching\nRuckman Automation sample for an HVAC company (Ridgeline Heating & Air, fictional).\n\nThe field-service CRM takes card payments. Every morning (or when the CRM sends one) this workflow posts each payment to its invoice in QuickBooks as a **Receive Payment**, held in Undeposited Funds. Then it makes **one bank deposit per processor payout**, grouping those payments, with the card fee as a negative line. The deposit equals the net payout to the cent, so the bank feed matches it and nothing is counted twice.\n\nNothing is written twice: a mapping sheet, QuickBooks itself (by reference number) and QuickBooks' request id all stop a repeat. Anything odd (an unknown invoice, an overpayment, a refund, a payout that does not add up) is held back and emailed, never guessed.\n\n**Demo:** click *Execute workflow* on *Test with demo data* (no accounts needed), then open *Report*.\n**Live:** fill in *Settings*, connect the credentials, then publish."
+      },
+      "id": "53d225a1-d08a-93a4-2dee-0352fc89c431"
+    },
+    {
+      "name": "Note: settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        260,
+        -380
+      ],
+      "parameters": {
+        "width": 380,
+        "height": 100,
+        "content": "Edit **Settings** first: the Google Sheet id, the QuickBooks company id, the two account names and the backfill dates."
+      },
+      "id": "79780e46-563f-9b10-da99-8af51ed436ce"
+    },
+    {
+      "name": "Note: one run per payment",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        -380
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 130,
+        "content": "**One small run per payment** (and one per payout). *Post each payment* and *Deposit each payout* start the lower rows of this canvas once per item, wait for each to finish, and bring back its result. Open a run to see exactly what happened to one payment."
+      },
+      "id": "0bf5f32d-fdd5-141d-516c-6572f316d79d"
+    },
+    {
+      "name": "Note: never silent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3400,
+        -380
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 130,
+        "content": "**Never a silent run.** Anything held back is listed in the *Report* and emailed. A QuickBooks refusal carries QuickBooks' own reason. Any other failure (a sign-in that expired, QuickBooks down) runs the *Payment matching: error alert* workflow."
+      },
+      "id": "d065978d-64d5-23ac-f809-f0ead4c3279f"
+    },
+    {
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -120
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "bf91d07a-4583-9cc5-e869-b2a958d62c02"
+    },
+    {
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        60
+      ],
+      "parameters": {},
+      "id": "d4558cbf-9a2b-a1bf-73d6-67f309802aa9",
+      "typeVersion": 1
+    },
+    {
+      "name": "Payment from CRM",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-payment",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "99480e2a-4d7d-711b-78c9-35541ef6dd20"
+    },
+    {
+      "name": "Webhook row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "jsCode": "// The CRM's webhook sends one payment as JSON with the same fields as an export row. This adds it to the\n// CRM payments tab; a payment sent twice becomes a duplicate row, which the run skips by its id.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "83ea0f40-ac98-29eb-4b17-e659158fd13a"
+    },
+    {
+      "name": "Add to CRM payments tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        240
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CRM payments",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "789c83a6-478c-4389-b7ba-1ac66d42daee"
+    },
+    {
+      "name": "Test with demo data",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        420
+      ],
+      "parameters": {},
+      "id": "81ea88d0-fce2-1198-d437-4145d4ee5a44",
+      "typeVersion": 1
+    },
+    {
+      "name": "Demo world",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        420
+      ],
+      "parameters": {
+        "jsCode": "// Written by fixtures/make_fixtures.js. The fake Ridgeline Heating & Air demo data: payments, payouts.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "446349d2-4ad8-c08b-0b8c-ad02b75bc78d"
+    },
+    {
+      "name": "Each payment",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        700
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "befd565e-5c20-95cb-7aea-4cf9342a2857"
+    },
+    {
+      "name": "Each payout",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        1500
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "3cab8f73-7301-ec7e-95a3-efa409533869"
+    },
+    {
+      "name": "Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// Settings in one place. The demo date is fixed so the demo repeats; set dateFrom/dateTo (paid_at) to backfill a range.\n// The incoming item is passed along, so a per-payment or per-payout run keeps its data.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "e103b27e-81e6-c945-effe-c1815f2a64d9"
+    },
+    {
+      "name": "One payment?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "65c4f3de-65f3-8d27-e9e4-b519251e8a6c",
+              "leftValue": "={{ $json.payment !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "50e769be-bf9c-caa7-b4c5-f087bb7017d2"
+    },
+    {
+      "name": "One payout?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "242b1166-7e75-7359-8a86-fccd13c123ac",
+              "leftValue": "={{ $json.payout !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f651ec4a-6e5d-a3a0-fe3d-0b33cae44e3d"
+    },
+    {
+      "name": "Demo? (payouts)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2e43861d-50b2-b7d8-e620-1273d0e9c8f8",
+              "leftValue": "={{ $('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5cb266a1-d314-0f2d-bc6c-a40986093711"
+    },
+    {
+      "name": "Demo payouts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "a56a97a2-ae40-f1c6-b687-6e3a60a79b5d"
+    },
+    {
+      "name": "Read Payouts tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        180
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Payouts",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "6ae5eb41-b735-ec70-08ec-8074781185e5"
+    },
+    {
+      "name": "Read payouts",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        60
+      ],
+      "parameters": {},
+      "id": "71398238-cdce-a225-dfe9-254875b6a5d1"
+    },
+    {
+      "name": "Demo? (mapping)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fe4d282b-499a-2d11-a586-903800fdbe9a",
+              "leftValue": "={{ $('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5d7d624a-781b-b32d-a3c2-7794c2cb7a49"
+    },
+    {
+      "name": "Demo: no mapping rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "// The demo starts with an empty mapping sheet (nothing posted yet).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "8ab152be-7735-47f0-b0f5-96d2712e76c9"
+    },
+    {
+      "name": "Read Mapping tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2400,
+        180
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Mapping",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "fc1fa1d0-9a2e-786c-c992-541a9389f340"
+    },
+    {
+      "name": "Read mapping",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        60
+      ],
+      "parameters": {},
+      "id": "fe7fcff1-d2ef-8cab-731f-7b1d64adf560"
+    },
+    {
+      "name": "Demo? (CRM payments)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b3c6f2c2-f60a-9fcf-f362-5d91345f808d",
+              "leftValue": "={{ $('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e526f6a7-21f0-6e8a-cf41-b7ff70a85aba"
+    },
+    {
+      "name": "Demo CRM rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "bd3f1ed7-232f-070b-d026-c2fee31c04e1"
+    },
+    {
+      "name": "Read CRM payments tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3120,
+        180
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CRM payments",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "ab948892-2c6b-4b43-3641-3b2a79b5642e"
+    },
+    {
+      "name": "CRM rows",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3360,
+        60
+      ],
+      "parameters": {},
+      "id": "746a034d-60a6-9f62-18eb-5678f80bc016"
+    },
+    {
+      "name": "Parse payments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// Reads the CRM export into cents and decides, row by row, whether it may continue.\n// Money stays in whole cents from here on. Anything odd is flagged for a person, never guessed.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "dc132b61-9fe9-3d65-7b43-c3725fb966f9"
+    },
+    {
+      "name": "Post each payment",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3840,
+        60
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $workflow.id }}",
+          "mode": "id"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "8dd391e6-ab4d-ba3c-3c20-661703023824"
+    },
+    {
+      "name": "Demo? (deposits)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4080,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0632d4ad-e74b-b124-0e1f-409bccbf4f8c",
+              "leftValue": "={{ $('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b36392be-b668-5f7f-e2fc-b3b8e507e545"
+    },
+    {
+      "name": "Demo: no deposits",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4320,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "// Demo only: a fresh QuickBooks company has no payout deposits yet.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "12ff50f0-c0d7-64e7-6f63-d175429ea557"
+    },
+    {
+      "name": "Get deposits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4320,
+        180
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Settings').first().json.settings.qbo.baseUrl }}/v3/company/{{ $('Settings').first().json.settings.qbo.realmId }}/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "STUB"
+            },
+            {
+              "name": "minorversion",
+              "value": "STUB"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "executeOnce": true,
+      "id": "53eb3ec4-c0e8-e399-1529-e9e8969d4c79"
+    },
+    {
+      "name": "Read deposits",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4560,
+        60
+      ],
+      "parameters": {},
+      "id": "f4bde8e5-9d23-40ef-5d8f-c0ffe5a4d5ea"
+    },
+    {
+      "name": "Demo? (mapping again)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4800,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9ed6b4c0-0acb-48c5-c6ed-1599ec6cd07b",
+              "leftValue": "={{ $('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e4900473-e8a5-877b-7b20-2e3a1d976959"
+    },
+    {
+      "name": "Demo mapping",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5040,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "// Demo only: the mapping rows the payment runs just made (the live run reads the sheet instead).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "ff365c37-2a7c-539c-0618-a1fd2e3814c0"
+    },
+    {
+      "name": "Read Mapping tab again",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5040,
+        180
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Mapping",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "c551ff2a-b683-4291-1ce7-e06e68421c63"
+    },
+    {
+      "name": "Read mapping again",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5280,
+        60
+      ],
+      "parameters": {},
+      "id": "f87e7ae7-9cfe-fb82-34a2-44b8d9b4fb90"
+    },
+    {
+      "name": "Group payouts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5520,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// One deposit per processor payout. Input: the mapping sheet, read again after payments were posted.\n// A payout is ready only when it is paid, every payment in it is posted, and\n// (payments - fees) equals the processor's net payout to the cent. Otherwise nothing is written for it.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "d7d23f50-dcc3-1f24-079f-0a689b9d96bb"
+    },
+    {
+      "name": "Deposit each payout",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        5760,
+        60
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $workflow.id }}",
+          "mode": "id"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "045c9ff5-2fd3-45ed-aa01-85d788772ac7"
+    },
+    {
+      "name": "Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6000,
+        60
+      ],
+      "parameters": {
+        "jsCode": "// The end-of-run summary. Anything flagged means \"someone should look\", so the run is never a silent green:\n// needsAttention drives the alert email.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "1b84c037-f6f3-71d8-80b2-3136f321691e"
+    },
+    {
+      "name": "Needs attention?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6240,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4cf2eec0-3f89-c051-b7c3-7095eeb9803b",
+              "leftValue": "={{ $json.needsAttention && !$('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f9d23496-f0e6-38ec-d73d-f0496c98879b"
+    },
+    {
+      "name": "Email the owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        6480,
+        0
+      ],
+      "parameters": {
+        "sendTo": "STUB: the owner's email",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "id": "70312787-62ad-d03a-7541-fdb64965b85b"
+    },
+    {
+      "name": "Can post?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        760
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f3e61b41-692c-0195-beef-fa8194aea1a2",
+              "leftValue": "={{ $json.proceed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "96a35b8c-9edb-ff34-9adc-065e0d175921"
+    },
+    {
+      "name": "Payment result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        6240,
+        1060
+      ],
+      "parameters": {},
+      "id": "b4c17ce3-f5fc-97d8-c29f-e32065649b94"
+    },
+    {
+      "name": "Build payment lookup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        720
+      ],
+      "parameters": {
+        "jsCode": "// Asks QuickBooks whether a payment with this reference number already exists (check 2 of 3).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "51721b98-1e49-4208-2622-0afda7c2864d"
+    },
+    {
+      "name": "Demo? (payment lookup)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        760
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "489672a1-0553-4771-59a2-3f6e86a15a60",
+              "leftValue": "={{ $('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a49f6372-fe6f-dc72-252c-4c9cde69fe2e"
+    },
+    {
+      "name": "Demo: payment lookup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        640
+      ],
+      "parameters": {
+        "jsCode": "// Demo only: stands in for QuickBooks so the workflow runs without any account. The answers have the same\n// shape as the real ones (see SPIKE-FINDINGS.md). The invoice list is written by fixtures/make_fixtures.js.\n// BEGIN GENERATED\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "5a5d1fd5-f348-5eda-a850-635a874b01bc"
+    },
+    {
+      "name": "Look up payment in QuickBooks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        880
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "fd1b9314-25f6-2a32-b29a-e742a15e47a2"
+    },
+    {
+      "name": "Payment lookup answer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        760
+      ],
+      "parameters": {},
+      "id": "f2fc10aa-4155-edd1-a855-63e17fb93008"
+    },
+    {
+      "name": "Check posted",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// Duplicate check 2: QuickBooks, by reference number (check 1 is the mapping sheet, in Parse payments;\n// check 3 is QuickBooks' own requestid on the create). If QuickBooks has the payment but the sheet does\n// not, stop and say so: someone should look, and nothing is written twice. An answer that is not a real\n// query answer (an outage) is never read as \"not found\".\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "96607df7-4b92-8583-46c7-73fcc72ee68a"
+    },
+    {
+      "name": "Not in QuickBooks?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        760
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7bf49462-9799-dce9-5de3-bca9a70dd128",
+              "leftValue": "={{ $json.proceed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f685c1b2-0c33-2243-ba5d-06d55d1810c1"
+    },
+    {
+      "name": "Build invoice lookup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// Finds the invoice the payment belongs to, by invoice number.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "6830afee-f2c4-db9c-3d9f-662253d5624b"
+    },
+    {
+      "name": "Demo? (invoice lookup)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        760
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ee2d7cc8-047d-a659-92fa-064cebcf7488",
+              "leftValue": "={{ $('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "47ceb6d9-6ff4-ef6f-4971-919994adbf50"
+    },
+    {
+      "name": "Demo: invoice lookup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        640
+      ],
+      "parameters": {
+        "jsCode": "// Demo only: stands in for QuickBooks so the workflow runs without any account. The answers have the same\n// shape as the real ones (see SPIKE-FINDINGS.md). The invoice list is written by fixtures/make_fixtures.js.\n// BEGIN GENERATED\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "1688a793-0e2c-4e63-3e86-23c5d3cc7b1f"
+    },
+    {
+      "name": "Look up invoice in QuickBooks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3120,
+        880
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "989d6bd7-bf97-1a2b-e503-c35afb8eb38c"
+    },
+    {
+      "name": "Invoice lookup answer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3360,
+        760
+      ],
+      "parameters": {},
+      "id": "df8ed9df-82ce-a8b1-0d0b-93d4ab53ea33"
+    },
+    {
+      "name": "Match invoice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// The payment must clear exactly what the invoice still owes. Anything else is flagged, not guessed:\n// no invoice, an invoice already paid, more than owed (overpayment) or less than owed (partial payment).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "8871ed3a-8eb0-97ce-02e0-df85054f143d"
+    },
+    {
+      "name": "Invoice matches?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3840,
+        760
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bac75c13-2b40-40b8-6e2d-37defcf51003",
+              "leftValue": "={{ $json.proceed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b3d8ad61-5528-a3e7-53db-467832ca7383"
+    },
+    {
+      "name": "Build payment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// The Receive Payment. No deposit account is set, so QuickBooks parks it in Undeposited Funds until the\n// payout deposit groups it. PaymentRefNum carries the CRM id (the duplicate check reads it back).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "50c6e72b-0af0-0969-e7eb-4eb631e06c67"
+    },
+    {
+      "name": "Demo? (create payment)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4320,
+        760
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c0d3f533-5a1c-6053-a308-e2b46873fe25",
+              "leftValue": "={{ $('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "75c98ccb-2851-4544-1042-2f7c0797268f"
+    },
+    {
+      "name": "Demo: create payment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4560,
+        640
+      ],
+      "parameters": {
+        "jsCode": "// Demo only: stands in for QuickBooks so the workflow runs without any account. The answers have the same\n// shape as the real ones (see SPIKE-FINDINGS.md). The invoice list is written by fixtures/make_fixtures.js.\n// BEGIN GENERATED\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "835f20e9-098a-a6cd-f62d-10074e1debdd"
+    },
+    {
+      "name": "Create payment in QuickBooks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4560,
+        880
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.request.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "b43db7ae-c914-8545-9876-bb5cd1bc8b86"
+    },
+    {
+      "name": "Payment answer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4800,
+        760
+      ],
+      "parameters": {},
+      "id": "b55f0b7d-2ba6-07cb-ee38-9158e8b30e50"
+    },
+    {
+      "name": "Mapping row: payment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5040,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// Reads QuickBooks' answer. A refusal becomes a flagged item (never a quiet success); a success becomes the\n// mapping row that makes the next run skip this payment.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "a0be0d6a-02e8-4ba0-8dbc-d89425ea53fd"
+    },
+    {
+      "name": "Mapping row only: payment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// Only the mapping row goes to the sheet; a payment or deposit that was refused has none.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "90a897e3-1a6a-042f-7a62-dab252fbe646"
+    },
+    {
+      "name": "Save to sheet? (payment)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5520,
+        760
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dcb14a46-1bd4-46a2-f23f-c16c51ec6659",
+              "leftValue": "={{ !$('Settings').first().json.demo && !$json.__none }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2ec1d3ee-e5cb-bc54-d4ad-6f3726ae546c"
+    },
+    {
+      "name": "Save to Mapping tab (payment)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5760,
+        660
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Mapping",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "a11aefd7-dc47-0ce5-f004-7c622076bfce"
+    },
+    {
+      "name": "Restore payment results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6000,
+        760
+      ],
+      "parameters": {
+        "jsCode": "// The sheet's answer is not needed; hand back the payment results so the run still reports them.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "a6a9f8b8-a148-195c-0b69-5868d2871f78"
+    },
+    {
+      "name": "Ready to deposit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1c44b954-35a1-2a57-44b6-93e52e7410b5",
+              "leftValue": "={{ $json.proceed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a5ca04e5-2316-71ab-a1fe-ed5422139e22"
+    },
+    {
+      "name": "Deposit result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        6240,
+        1860
+      ],
+      "parameters": {},
+      "id": "dc1acfd7-bd2a-2abe-c8ca-80ba681f689e"
+    },
+    {
+      "name": "Demo? (accounts)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        1560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7c966a1e-04bc-fa01-ff08-fa242ae19679",
+              "leftValue": "={{ $('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "65022c50-935d-eec8-63cd-744143420e0f"
+    },
+    {
+      "name": "Demo: accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        1440
+      ],
+      "parameters": {
+        "jsCode": "// Demo only: the two QuickBooks accounts the deposit needs (the bank account and the fees account).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "3307b1cb-0898-ca5c-f02a-fb21a289dce1"
+    },
+    {
+      "name": "Get QuickBooks accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        1680
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Settings').first().json.settings.qbo.baseUrl }}/v3/company/{{ $('Settings').first().json.settings.qbo.realmId }}/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "STUB"
+            },
+            {
+              "name": "minorversion",
+              "value": "STUB"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "bee4161a-f419-6704-178b-75480668b979"
+    },
+    {
+      "name": "Look up accounts",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        1560
+      ],
+      "parameters": {},
+      "id": "dc3dd6b0-2fab-b147-8e84-d5ebaa86f1c2"
+    },
+    {
+      "name": "Deposit to build",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        1560
+      ],
+      "parameters": {
+        "jsCode": "// Back to the payout this run is about (the accounts answer replaced it).\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "abeb7dde-6669-496b-008d-3acdb0205d4e"
+    },
+    {
+      "name": "Build deposit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        1560
+      ],
+      "parameters": {
+        "jsCode": "// The bank deposit: one line per payment, one negative line for the fees. Total = the net payout.\n// The guard runs once more on the finished lines, so a bad total can never reach QuickBooks.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "123d15db-6a93-d9cd-0886-883e17586191"
+    },
+    {
+      "name": "Deposit buildable?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        1560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c9a5b94-2391-c49a-35ff-09ff45ca6e5f",
+              "leftValue": "={{ $json.proceed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e53d39ef-d281-1982-fc79-d77bea224cef"
+    },
+    {
+      "name": "Demo? (create deposit)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        1560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2bd67a99-5b7a-085a-f146-77423103726a",
+              "leftValue": "={{ $('Settings').first().json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "70902bc6-e334-08fa-b6fe-1529620efa58"
+    },
+    {
+      "name": "Demo: create deposit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        1440
+      ],
+      "parameters": {
+        "jsCode": "// Demo only: stands in for QuickBooks so the workflow runs without any account. The answers have the same\n// shape as the real ones (see SPIKE-FINDINGS.md). The invoice list is written by fixtures/make_fixtures.js.\n// BEGIN GENERATED\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "0792c5c1-34e1-61be-6b4d-e9a8bb192fdd"
+    },
+    {
+      "name": "Create deposit in QuickBooks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2880,
+        1680
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.request.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "4fa1e43d-93e3-9554-065f-37bb6b9a773d"
+    },
+    {
+      "name": "Deposit answer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3120,
+        1560
+      ],
+      "parameters": {},
+      "id": "d6ce30f9-af72-22ea-abe0-b855802c9971"
+    },
+    {
+      "name": "Mapping row: deposit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        1560
+      ],
+      "parameters": {
+        "jsCode": "// Reads QuickBooks' answer to the deposit. The deposit's own total is compared with the payout to the cent:\n// that comparison is the proof. The mapping row is written even on a mismatch (the deposit exists now), but\n// the item is flagged.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "0f18b6d4-72e5-8398-9729-cb9a834ad506"
+    },
+    {
+      "name": "Mapping row only: deposit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        1560
+      ],
+      "parameters": {
+        "jsCode": "// Only the mapping row goes to the sheet; a payment or deposit that was refused has none.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "43829157-7e9b-366d-6db6-d935ec123670"
+    },
+    {
+      "name": "Save to sheet? (deposit)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3840,
+        1560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "52c8c243-cfd8-05fb-c66a-f670d92d3142",
+              "leftValue": "={{ !$('Settings').first().json.demo && !$json.__none }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4da9ff2d-100c-e5c5-4852-6b37758a84d2"
+    },
+    {
+      "name": "Save to Mapping tab (deposit)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4080,
+        1460
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Settings').first().json.settings.sheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Mapping",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "94c953ff-f442-96c6-2ed0-ad9c0b55293d"
+    },
+    {
+      "name": "Restore deposit results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4320,
+        1560
+      ],
+      "parameters": {
+        "jsCode": "// The sheet's answer is not needed; hand back the deposit results so the run still reports them.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "091421de-6386-24b5-235c-b18dcc855cd8"
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -1140
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment from CRM": {
+      "main": [
+        [
+          {
+            "node": "Webhook row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook row": {
+      "main": [
+        [
+          {
+            "node": "Add to CRM payments tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to CRM payments tab": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test with demo data": {
+      "main": [
+        [
+          {
+            "node": "Demo world",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo world": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each payment": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each payout": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "One payment?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One payment?": {
+      "main": [
+        [
+          {
+            "node": "Can post?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "One payout?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One payout?": {
+      "main": [
+        [
+          {
+            "node": "Ready to deposit?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Demo? (payouts)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo? (payouts)": {
+      "main": [
+        [
+          {
+            "node": "Demo payouts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Payouts tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo payouts": {
+      "main": [
+        [
+          {
+            "node": "Read payouts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Payouts tab": {
+      "main": [
+        [
+          {
+            "node": "Read payouts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read payouts": {
+      "main": [
+        [
+          {
+            "node": "Demo? (mapping)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo? (mapping)": {
+      "main": [
+        [
+          {
+            "node": "Demo: no mapping rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Mapping tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo: no mapping rows": {
+      "main": [
+        [
+          {
+            "node": "Read mapping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Mapping tab": {
+      "main": [
+        [
+          {
+            "node": "Read mapping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read mapping": {
+      "main": [
+        [
+          {
+            "node": "Demo? (CRM payments)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo? (CRM payments)": {
+      "main": [
+        [
+          {
+            "node": "Demo CRM rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read CRM payments tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo CRM rows": {
+      "main": [
+        [
+          {
+            "node": "CRM rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CRM payments tab": {
+      "main": [
+        [
+          {
+            "node": "CRM rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM rows": {
+      "main": [
+        [
+          {
+            "node": "Parse payments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse payments": {
+      "main": [
+        [
+          {
+            "node": "Post each payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post each payment": {
+      "main": [
+        [
+          {
+            "node": "Demo? (deposits)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo? (deposits)": {
+      "main": [
+        [
+          {
+            "node": "Demo: no deposits",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get deposits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo: no deposits": {
+      "main": [
+        [
+          {
+            "node": "Read deposits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get deposits": {
+      "main": [
+        [
+          {
+            "node": "Read deposits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read deposits": {
+      "main": [
+        [
+          {
+            "node": "Demo? (mapping again)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo? (mapping again)": {
+      "main": [
+        [
+          {
+            "node": "Demo mapping",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Mapping tab again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo mapping": {
+      "main": [
+        [
+          {
+            "node": "Read mapping again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Mapping tab again": {
+      "main": [
+        [
+          {
+            "node": "Read mapping again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read mapping again": {
+      "main": [
+        [
+          {
+            "node": "Group payouts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group payouts": {
+      "main": [
+        [
+          {
+            "node": "Deposit each payout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deposit each payout": {
+      "main": [
+        [
+          {
+            "node": "Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report": {
+      "main": [
+        [
+          {
+            "node": "Needs attention?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs attention?": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can post?": {
+      "main": [
+        [
+          {
+            "node": "Build payment lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Payment result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build payment lookup": {
+      "main": [
+        [
+          {
+            "node": "Demo? (payment lookup)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo? (payment lookup)": {
+      "main": [
+        [
+          {
+            "node": "Demo: payment lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Look up payment in QuickBooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo: payment lookup": {
+      "main": [
+        [
+          {
+            "node": "Payment lookup answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up payment in QuickBooks": {
+      "main": [
+        [
+          {
+            "node": "Payment lookup answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment lookup answer": {
+      "main": [
+        [
+          {
+            "node": "Check posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check posted": {
+      "main": [
+        [
+          {
+            "node": "Not in QuickBooks?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not in QuickBooks?": {
+      "main": [
+        [
+          {
+            "node": "Build invoice lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Payment result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build invoice lookup": {
+      "main": [
+        [
+          {
+            "node": "Demo? (invoice lookup)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo? (invoice lookup)": {
+      "main": [
+        [
+          {
+            "node": "Demo: invoice lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Look up invoice in QuickBooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo: invoice lookup": {
+      "main": [
+        [
+          {
+            "node": "Invoice lookup answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up invoice in QuickBooks": {
+      "main": [
+        [
+          {
+            "node": "Invoice lookup answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoice lookup answer": {
+      "main": [
+        [
+          {
+            "node": "Match invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match invoice": {
+      "main": [
+        [
+          {
+            "node": "Invoice matches?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoice matches?": {
+      "main": [
+        [
+          {
+            "node": "Build payment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Payment result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build payment": {
+      "main": [
+        [
+          {
+            "node": "Demo? (create payment)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo? (create payment)": {
+      "main": [
+        [
+          {
+            "node": "Demo: create payment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create payment in QuickBooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo: create payment": {
+      "main": [
+        [
+          {
+            "node": "Payment answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create payment in QuickBooks": {
+      "main": [
+        [
+          {
+            "node": "Payment answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment answer": {
+      "main": [
+        [
+          {
+            "node": "Mapping row: payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapping row: payment": {
+      "main": [
+        [
+          {
+            "node": "Mapping row only: payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapping row only: payment": {
+      "main": [
+        [
+          {
+            "node": "Save to sheet? (payment)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to sheet? (payment)": {
+      "main": [
+        [
+          {
+            "node": "Save to Mapping tab (payment)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Restore payment results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Mapping tab (payment)": {
+      "main": [
+        [
+          {
+            "node": "Restore payment results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore payment results": {
+      "main": [
+        [
+          {
+            "node": "Payment result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready to deposit?": {
+      "main": [
+        [
+          {
+            "node": "Demo? (accounts)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deposit result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo? (accounts)": {
+      "main": [
+        [
+          {
+            "node": "Demo: accounts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get QuickBooks accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo: accounts": {
+      "main": [
+        [
+          {
+            "node": "Look up accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get QuickBooks accounts": {
+      "main": [
+        [
+          {
+            "node": "Look up accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up accounts": {
+      "main": [
+        [
+          {
+            "node": "Deposit to build",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deposit to build": {
+      "main": [
+        [
+          {
+            "node": "Build deposit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build deposit": {
+      "main": [
+        [
+          {
+            "node": "Deposit buildable?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deposit buildable?": {
+      "main": [
+        [
+          {
+            "node": "Demo? (create deposit)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deposit result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo? (create deposit)": {
+      "main": [
+        [
+          {
+            "node": "Demo: create deposit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create deposit in QuickBooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo: create deposit": {
+      "main": [
+        [
+          {
+            "node": "Deposit answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create deposit in QuickBooks": {
+      "main": [
+        [
+          {
+            "node": "Deposit answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deposit answer": {
+      "main": [
+        [
+          {
+            "node": "Mapping row: deposit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapping row: deposit": {
+      "main": [
+        [
+          {
+            "node": "Mapping row only: deposit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapping row only: deposit": {
+      "main": [
+        [
+          {
+            "node": "Save to sheet? (deposit)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to sheet? (deposit)": {
+      "main": [
+        [
+          {
+            "node": "Save to Mapping tab (deposit)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Restore deposit results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Mapping tab (deposit)": {
+      "main": [
+        [
+          {
+            "node": "Restore deposit results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore deposit results": {
+      "main": [
+        [
+          {
+            "node": "Deposit result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

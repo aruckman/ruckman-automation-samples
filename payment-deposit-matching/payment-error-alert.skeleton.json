@@ -1,0 +1,89 @@
+{
+  "name": "Payment matching: error alert (public skeleton)",
+  "nodes": [
+    {
+      "name": "When a payment workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "id": "a7a9abb0-9f64-d9b2-0ffb-3dde055ddd1d"
+    },
+    {
+      "name": "Email the owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "sendTo": "STUB: the owner's email",
+        "subject": "={{ $json.workflow.name.split(' (')[0] + ' failed' + ($json.execution.lastNodeExecuted ? ' at ' + $json.execution.lastNodeExecuted : '') }}",
+        "emailType": "html",
+        "message": "={{ '<p><b>' + $json.workflow.name + '</b> failed' + ($json.execution.lastNodeExecuted ? ' at <b>' + $json.execution.lastNodeExecuted + '</b>' : '') + '.</p><p>Error: ' + ($json.execution.error?.message || 'unknown') + '</p><p><a href=\"' + ($json.execution.url || '') + '\">Open the failed run in n8n</a></p><p>Nothing was written to QuickBooks after the failed step. Payments and deposits already made are in the Mapping tab, so the next run skips them and carries on. If the failure was the Mapping tab itself, the next run flags that payment as already in QuickBooks: add its row to the Mapping tab, and nothing is posted twice.</p>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "id": "1763c547-eac4-1c68-033f-02593788331a"
+    },
+    {
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -220
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 170,
+        "content": "## Payment matching: error alert\nSet this as the **Error workflow** of *Payment and deposit matching*, and publish it (n8n only runs a published error workflow). It emails the owner when a run fails outright: an expired sign-in, QuickBooks down, a changed sheet. Payments the run holds back on purpose are in the run's own *Report* email."
+      },
+      "id": "6849ab44-eb61-7748-2128-36c911b667e4"
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -460
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "When a payment workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

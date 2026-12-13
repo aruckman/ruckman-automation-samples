@@ -17,6 +17,7 @@ clients.
 | [Job-to-invoice check](job-invoice-check/) | Electrical | Every weekday: compares the field-service app's completed jobs with QuickBooks invoices and emails the bookkeeper what was never billed, billed short, billed twice or billed to the wrong customer. Read-only. |
 | [Estimate follow-up](estimate-followup/) | HVAC | Every morning: reads open QuickBooks Online estimates, has Claude draft a follow-up on day 3, 7 and 14 as a Gmail draft for a person to send, puts day-21 estimates on the owner's call-or-close list, and never drafts the same follow-up twice. |
 | [Supplier bill entry](vendor-bill-extraction/) | HVAC | Supplier bills emailed to a Gmail label are read by Claude, checked to the cent and for duplicates, and sent to the bookkeeper for approval. Only approved bills go into QuickBooks Online, once, with the PDF attached. |
+| [Payment and deposit matching](payment-deposit-matching/) | HVAC | Posts the field-service app's card payments to their QuickBooks Online invoices, then makes one bank deposit per processor payout with the fee as a negative line, equal to the net payout to the cent. Safe to re-run: nothing is posted twice. Anything that doesn't fit is held back and emailed. |
 
 ## How every workflow is built
 
@@ -46,5 +47,5 @@ More samples are added after their live test runs.
 
 ## License
 
-Copyright (c) 2026 Ruckman Automation. All rights reserved. This repo is here to show the work; no
+Copyright (c) 2026 TechNest Outdoors LLC d/b/a Ruckman Automation. All rights reserved. This repo is here to show the work; no
 open-source license is offered, so the code and workflows may not be copied or reused. See [LICENSE](LICENSE).
