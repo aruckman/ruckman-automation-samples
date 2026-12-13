@@ -49,7 +49,7 @@
       },
       "alwaysOutputData": true,
       "retryOnFail": true,
-      "maxTries": 3,
+      "maxTries": 4,
       "waitBetweenTries": 5000
     },
     {
@@ -164,8 +164,8 @@
       },
       "onError": "continueRegularOutput",
       "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 3000
+      "maxTries": 4,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
