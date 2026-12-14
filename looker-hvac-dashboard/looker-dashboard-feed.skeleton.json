@@ -1,0 +1,981 @@
+{
+  "name": "Looker dashboard feed from QuickBooks (Ruckman Automation sample) (public skeleton)",
+  "nodes": [
+    {
+      "name": "Every night 6am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "5a82d2ca-990d-aeae-3aca-2ae17274bb5f"
+    },
+    {
+      "name": "Test with demo data",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        360
+      ],
+      "parameters": {},
+      "id": "81ea88d0-fce2-1198-d437-4145d4ee5a44",
+      "typeVersion": 1
+    },
+    {
+      "name": "Mark demo run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// The demo button sends no data of its own. This marks the run as a demo so no QuickBooks call is made.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "1355f998-e48c-eba6-40a2-5aefc9988a9e"
+    },
+    {
+      "name": "Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        180
+      ],
+      "parameters": {
+        "jsCode": "// Everything a shop changes lives here. The rest of the workflow reads these settings.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "e103b27e-81e6-c945-effe-c1815f2a64d9"
+    },
+    {
+      "name": "Demo run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e5090b91-8847-d77c-a603-ff86c13d6fad",
+              "leftValue": "={{ $json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "97120370-6147-4398-adb5-0cf71d166ccb"
+    },
+    {
+      "name": "Demo reports",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// Demo data: QuickBooks-shaped reports for Ridgeline Heating & Air, so the whole workflow runs with no\n// QuickBooks login. It has the same JSON structure QuickBooks' Reports API returns (sections, summaries,\n// one column per month). One cost spike (Vehicle and fuel) and two uncategorized entries are planted\n// so the anomaly flags have something to find. All names and amounts are made up.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "50541ef4-bf7f-629f-084c-3b0b652df917"
+    },
+    {
+      "name": "Get P&L by month",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Settings').first().json.settings.qbo.baseUrl }}/v3/company/{{ $('Settings').first().json.settings.qbo.realmId }}/reports/ProfitAndLoss",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "start_date",
+              "value": "STUB"
+            },
+            {
+              "name": "end_date",
+              "value": "STUB"
+            },
+            {
+              "name": "summarize_column_by",
+              "value": "STUB"
+            },
+            {
+              "name": "accounting_method",
+              "value": "STUB"
+            },
+            {
+              "name": "minorversion",
+              "value": "STUB"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "quickBooksOAuth2Api": {
+          "name": "QuickBooks sandbox"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "a5dde5c5-e554-c4ac-2bc4-4b4ceb811321"
+    },
+    {
+      "name": "Get P&L by service line",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Settings').first().json.settings.qbo.baseUrl }}/v3/company/{{ $('Settings').first().json.settings.qbo.realmId }}/reports/ProfitAndLoss",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "start_date",
+              "value": "STUB"
+            },
+            {
+              "name": "end_date",
+              "value": "STUB"
+            },
+            {
+              "name": "summarize_column_by",
+              "value": "STUB"
+            },
+            {
+              "name": "accounting_method",
+              "value": "STUB"
+            },
+            {
+              "name": "minorversion",
+              "value": "STUB"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "quickBooksOAuth2Api": {
+          "name": "QuickBooks sandbox"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "8d8f3d13-a61c-8b5f-b3e6-370e9d74b5fe"
+    },
+    {
+      "name": "Get balance sheet by month",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Settings').first().json.settings.qbo.baseUrl }}/v3/company/{{ $('Settings').first().json.settings.qbo.realmId }}/reports/BalanceSheet",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "start_date",
+              "value": "STUB"
+            },
+            {
+              "name": "end_date",
+              "value": "STUB"
+            },
+            {
+              "name": "summarize_column_by",
+              "value": "STUB"
+            },
+            {
+              "name": "accounting_method",
+              "value": "STUB"
+            },
+            {
+              "name": "minorversion",
+              "value": "STUB"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "quickBooksOAuth2Api": {
+          "name": "QuickBooks sandbox"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "ee8e80e6-761a-8870-4ea3-ada566834bf0"
+    },
+    {
+      "name": "Get invoices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Settings').first().json.settings.qbo.baseUrl }}/v3/company/{{ $('Settings').first().json.settings.qbo.realmId }}/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "quickBooksOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "STUB"
+            },
+            {
+              "name": "minorversion",
+              "value": "STUB"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "quickBooksOAuth2Api": {
+          "name": "QuickBooks sandbox"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "cffd0cab-bf54-a5dd-c13c-84e301ddb6bc"
+    },
+    {
+      "name": "Collect reports",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Gathers the four QuickBooks answers into one item. An empty or truncated answer stops the run here,\n// because a report that quietly shows less than QuickBooks has is worse than no report.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "980362be-bf4e-facf-4807-a2fb4276e5fd"
+    },
+    {
+      "name": "Shape reports",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        180
+      ],
+      "parameters": {
+        "jsCode": "// Turns QuickBooks' report JSON into flat tables, one row per month and account, which is what\n// Looker Studio wants. It also keeps QuickBooks' own totals (the Summary rows) next to them, so a\n// later step can check that the flat tables add up to what QuickBooks says.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "96a6f281-bcab-119f-686b-25a09c33a1ad"
+    },
+    {
+      "name": "Flag anomalies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        180
+      ],
+      "parameters": {
+        "jsCode": "// Flags what an owner should look at: a cost that jumped, and money sitting in an \"uncategorized\" account.\n// Plain rules, no AI. Ordinary seasonal swings (more cooling work in July) do not flag: a cost has to\n// beat both a ratio and a dollar floor, set in Settings.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "bfce486b-1a81-ea06-3e38-7088a3675b44"
+    },
+    {
+      "name": "Check totals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        180
+      ],
+      "parameters": {
+        "jsCode": "// The \"matches QuickBooks to the cent\" check, before anything is written. The flat tables are added up\n// and compared with QuickBooks' own totals. Any difference stops the run (the owner gets the error\n// alert) and the Sheet keeps its last good data, so the dashboard never shows numbers that disagree\n// with QuickBooks.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "0b169cf6-4c04-3d8a-75d5-442dd7bafc70"
+    },
+    {
+      "name": "Live run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "41c11191-4726-949e-86fb-03f2b3fc962b",
+              "leftValue": "={{ !$json.demo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3df58b28-981e-9b91-9d45-3e7f77dc8cbd"
+    },
+    {
+      "name": "Demo run: nothing written",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        3120,
+        360
+      ],
+      "parameters": {},
+      "id": "f4186916-0aa5-a1bc-bce9-89f379b131dd",
+      "typeVersion": 1
+    },
+    {
+      "name": "Rows to write",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Lays the tables out as Google Sheets calls: clear each tab, then write the header row and the rows.\n// Header names are the column names Looker Studio will show, so don't rename them without\n// updating LOOKER-SPEC.md. The run_log header is rewritten every run (same text) so a new Sheet works.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "4376441c-fcec-e198-a5c1-5cb9476317fa"
+    },
+    {
+      "name": "Clear tabs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3360,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/' + $('Settings').first().json.settings.sheetId + '/values:batchClear' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "e50826aa-1a4c-d08f-73fb-2f808068a712"
+    },
+    {
+      "name": "Write tabs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3600,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/' + $('Settings').first().json.settings.sheetId + '/values:batchUpdate' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "69c3957e-78fe-4a8a-0101-5c94d70f8cb1"
+    },
+    {
+      "name": "Read back",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3840,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/' + $('Settings').first().json.settings.sheetId + '/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&' + $('Rows to write').first().json.sheet.readQuery }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "3ed001a7-3974-ca4a-8e1e-bf291e7f4e34"
+    },
+    {
+      "name": "Verify sheet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Reads the Sheet back and compares it with what was meant to be written: row counts for every tab,\n// plus the money columns added up to the cent. This catches a write that half-worked (a missing tab,\n// a clipped range, a header someone renamed) before anyone looks at a dashboard built on it.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "3ef3a8d1-5f66-79ca-d013-9eaba83f5beb"
+    },
+    {
+      "name": "Run log row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4320,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// One row for the run_log tab: when the dashboard data was last refreshed and whether it reconciled.\n// Looker Studio shows MAX(run_at) as \"Last refreshed\" so a stale dashboard is visible at a glance.\n// STUB: withheld in the public version. The full workflow is shared with clients.\nreturn $input.all();\n"
+      },
+      "id": "ad01c799-8bc6-4aab-aa69-8a5b68450f98"
+    },
+    {
+      "name": "Log run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4560,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/' + $('Settings').first().json.settings.sheetId + '/values/' + encodeURIComponent('run_log!A1') + ':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ withheld: 'STUB: withheld in the public version. The full workflow is shared with clients.' }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "id": "4463bb8b-3f20-89f8-f7c4-83ea8aba4cb0"
+    },
+    {
+      "name": "Reconciled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4800,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "842bcf9a-f7b0-6840-6b57-a8f90dc983e2",
+              "leftValue": "={{ $('Verify sheet').first().json.reconciled }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "04e3e2e6-7e68-8e32-d037-6d92904e62b4"
+    },
+    {
+      "name": "Stop: Sheet does not match",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        5040,
+        120
+      ],
+      "parameters": {
+        "errorMessage": "={{ $('Verify sheet').first().json.message }}"
+      },
+      "id": "fbd5415e-0cfc-7e44-0174-dafefc42b94f"
+    },
+    {
+      "name": "Dashboard data is current",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        5040,
+        -60
+      ],
+      "parameters": {},
+      "id": "064ba747-cacf-5cd3-f1f0-6c03556f0868",
+      "typeVersion": 1
+    },
+    {
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -40,
+        -420
+      ],
+      "parameters": {
+        "width": 700,
+        "height": 330,
+        "content": "## Looker Studio dashboard feed\nRuckman Automation sample for an HVAC company (Ridgeline Heating & Air, fictional). Every night: pull the last 12 months of profit and loss, balance sheet and invoices from QuickBooks Online into a Google Sheet that feeds a Looker Studio report, flag cost spikes and uncategorized entries, and check the totals against QuickBooks.\n\n**Demo:** click *Execute workflow* on \"Test with demo data\". No QuickBooks or Google sign-in needed.\n**Live:** connect the credentials, set the Sheet and company ids in *Settings*, then test from \"Every night 6am\"."
+      },
+      "id": "53d225a1-d08a-93a4-2dee-0352fc89c431",
+      "typeVersion": 1
+    },
+    {
+      "name": "Note: checks",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2120,
+        -420
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 270,
+        "content": "## Nothing wrong reaches the dashboard\n*Check totals* adds up the tables and compares them with QuickBooks' own totals. A difference stops the run and the Sheet keeps its last good data.\n\nAfter the write, *Verify sheet* reads the Sheet back and compares every tab. Either failure emails the owner through the error alert workflow."
+      },
+      "id": "a8bae797-33ca-93cb-6bc9-0af6542acbfb",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -660
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "Every night 6am": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test with demo data": {
+      "main": [
+        [
+          {
+            "node": "Mark demo run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark demo run": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Demo run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo run?": {
+      "main": [
+        [
+          {
+            "node": "Demo reports",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get P&L by month",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get P&L by month": {
+      "main": [
+        [
+          {
+            "node": "Get P&L by service line",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get P&L by service line": {
+      "main": [
+        [
+          {
+            "node": "Get balance sheet by month",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get balance sheet by month": {
+      "main": [
+        [
+          {
+            "node": "Get invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get invoices": {
+      "main": [
+        [
+          {
+            "node": "Collect reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo reports": {
+      "main": [
+        [
+          {
+            "node": "Shape reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect reports": {
+      "main": [
+        [
+          {
+            "node": "Shape reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape reports": {
+      "main": [
+        [
+          {
+            "node": "Flag anomalies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flag anomalies": {
+      "main": [
+        [
+          {
+            "node": "Check totals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check totals": {
+      "main": [
+        [
+          {
+            "node": "Live run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live run?": {
+      "main": [
+        [
+          {
+            "node": "Rows to write",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Demo run: nothing written",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows to write": {
+      "main": [
+        [
+          {
+            "node": "Clear tabs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear tabs": {
+      "main": [
+        [
+          {
+            "node": "Write tabs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write tabs": {
+      "main": [
+        [
+          {
+            "node": "Read back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read back": {
+      "main": [
+        [
+          {
+            "node": "Verify sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify sheet": {
+      "main": [
+        [
+          {
+            "node": "Run log row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run log row": {
+      "main": [
+        [
+          {
+            "node": "Log run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log run": {
+      "main": [
+        [
+          {
+            "node": "Reconciled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconciled?": {
+      "main": [
+        [
+          {
+            "node": "Dashboard data is current",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Sheet does not match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

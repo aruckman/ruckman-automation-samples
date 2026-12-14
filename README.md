@@ -18,6 +18,7 @@ clients.
 | [Estimate follow-up](estimate-followup/) | HVAC | Every morning: reads open QuickBooks Online estimates, has Claude draft a follow-up on day 3, 7 and 14 as a Gmail draft for a person to send, puts day-21 estimates on the owner's call-or-close list, and never drafts the same follow-up twice. |
 | [Supplier bill entry](vendor-bill-extraction/) | HVAC | Supplier bills emailed to a Gmail label are read by Claude, checked to the cent and for duplicates, and sent to the bookkeeper for approval. Only approved bills go into QuickBooks Online, once, with the PDF attached. |
 | [Payment and deposit matching](payment-deposit-matching/) | HVAC | Posts the field-service app's card payments to their QuickBooks Online invoices, then makes one bank deposit per processor payout with the fee as a negative line, equal to the net payout to the cent. Safe to re-run: nothing is posted twice. Anything that doesn't fit is held back and emailed. |
+| [Looker dashboard from QuickBooks](looker-hvac-dashboard/) | HVAC | Every night: pulls 12 months of QuickBooks Online profit and loss, balance sheet and invoices into a Google Sheet behind a Looker Studio report. Checks its own totals against QuickBooks before and after writing, flags cost spikes and uncategorized entries, and emails the owner if anything doesn't match. |
 
 ## How every workflow is built
 

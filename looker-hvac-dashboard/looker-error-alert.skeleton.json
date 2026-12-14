@@ -1,0 +1,93 @@
+{
+  "name": "Looker dashboard feed: error alert (public skeleton)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "23f87cda-e7ca-e80f-8bb9-2dae6c7574aa",
+      "name": "When the dashboard feed fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "STUB: the owner's email",
+        "subject": "={{ 'Dashboard refresh failed' + ($json.execution.lastNodeExecuted ? ' at ' + $json.execution.lastNodeExecuted : '') }}",
+        "emailType": "html",
+        "message": "={{ '<p><b>' + $json.workflow.name + '</b> failed' + ($json.execution.lastNodeExecuted ? ' at <b>' + $json.execution.lastNodeExecuted + '</b>' : '') + '.</p><p>Error: ' + ($json.execution.error?.message || 'unknown') + '</p><p><a href=\"' + ($json.execution.url || '') + '\">Open the failed run in n8n</a></p><p>The dashboard is still showing the last good data. Check the \"Last refreshed\" date on it.</p>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ce2c2e61-f7d4-1482-c3ee-40f3b0c10903",
+      "name": "Email the owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 190,
+        "content": "## Looker dashboard feed: error alert\nEmails the owner when the dashboard feed fails or its totals do not match QuickBooks.\n\nIn the main workflow, open **Settings > Error workflow** and pick this one. Change the address in *Email the owner*, then **turn this workflow on** (n8n only runs error workflows that are on)."
+      },
+      "id": "cc1e18e2-5114-28a2-bdad-f53bbe8b82ea",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -230
+      ]
+    },
+    {
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "color": 4,
+        "content": "## Built by Ruckman Automation\nPublic skeleton: the real node flow, with the logic, prompts, field maps and rules replaced by stubs marked STUB. It imports, but it won't do the job.\n\nThe full workflow, its tests and setup are shared with clients."
+      },
+      "name": "Note: Built by Ruckman Automation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -470
+      ],
+      "id": "public-skeleton-note"
+    }
+  ],
+  "connections": {
+    "When the dashboard feed fails": {
+      "main": [
+        [
+          {
+            "node": "Email the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
