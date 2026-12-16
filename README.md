@@ -24,7 +24,7 @@ clients.
 
 - **Tested.** The logic of each Code node lives in its own file with tests that run outside n8n.
   Each workflow also has a demo path that runs in n8n with no accounts.
-- **Never silent.** A failure emails (or texts) someone with a link to the failed run. A quiet day
+- **Never silent.** A failure posts to Slack and emails someone, naming the failed step and the customer's invoices, with a link to the failed run. A daily heartbeat catches scheduled runs that never happened. A quiet day
   still sends its report, so a missing report means something is wrong. A broken connection shows up
   as a warning, not a false all-clear.
 - **People decide, AI assists.** The code finds the problems and the numbers. Claude reads and

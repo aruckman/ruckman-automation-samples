@@ -28,7 +28,7 @@ The total **matches QuickBooks' own overdue report to the cent**, partly paid in
 - **Nothing is overdue:** the owner still gets the weekly email, saying so. A quiet week never looks like a broken one.
 - **QuickBooks returns no open invoices at all:** the summary becomes a warning to check the connection, instead of a cheerful "nothing overdue".
 - **Claude's reply can't be read:** a plain template is used, so every customer still gets a draft.
-- **Any step fails:** it retries first. If it still fails, the error alert workflow emails the owner a link to the failed run.
+- **Any step fails:** it retries first. If it still fails, the error alert workflow posts to Slack and emails the owner: the failed step, the customer's invoices and a link to the failed run. A daily heartbeat also alerts if the Monday run never happened.
 
 ## How it's built
 
@@ -40,7 +40,7 @@ flowchart LR
     D --> E[Claude drafts<br>one reminder each]
     E --> F[Gmail draft<br>for a person to send]
     D --> G[Owner summary email]
-    X[Any failure] -.-> Y[Error alert workflow<br>emails the owner]
+    X[Any failure] -.-> Y[Error alert workflow<br>Slack and email]
 ```
 
 ## Acceptance tests
@@ -78,9 +78,9 @@ The workflow after the run, with item counts on each step:
 
 ![n8n canvas after a live run](screenshots/4-canvas.png)
 
-A failure alert. It names the failed step and links to the run:
+A forced failure raises both alerts, Slack and email. Each names the failed step and the customer's invoices, and links to the run:
 
-![Failure alert email](screenshots/5-failure-alert.png)
+![Failure alerts in Slack and email](screenshots/5-failure-alert.png)
 
 ## Running costs (estimates)
 
@@ -94,6 +94,5 @@ A failure alert. It names the failed step and links to the run:
 ## In this folder
 
 - `qbo-overdue-invoice-followup.skeleton.json`: the workflow's node flow. The logic, the AI prompt and the reminder rules are replaced by stubs marked `STUB`.
-- `qbo-error-alert.skeleton.json`: the error alert workflow.
 
 The full workflow, its tests, the setup guide and the walkthrough are shared with clients.
